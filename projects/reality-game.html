@@ -1,0 +1,1178 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Karthik Krishna | The Reality Game</title>
+  <meta name="description" content="Recreating and extending Cherkashin, Farmer and Lloyd's Reality Game: a betting game where the bets change the odds, and a closer look at how fast the market's inefficiency dies out." />
+  <link rel="stylesheet" href="https://latex.vercel.app/style.css" />
+  <script>
+    window.MathJax = {
+      tex: {
+        inlineMath: [['$', '$'], ['\\(', '\\)']],
+        displayMath: [['$$', '$$'], ['\\[', '\\]']],
+        tags: 'none'
+      }
+    };
+  </script>
+  <script id="MathJax-script" async src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
+  <style>
+    :root {
+      --bg: #f9f9f9;
+      --card: #ffffff;
+      --edge: #e8e8e8;
+      --ink: #1c1c1c;
+      --muted: #555;
+      --faint: #999;
+      --accent: #8b1a1a;
+      --shadow: 0 1px 3px rgba(0,0,0,0.05);
+      --shadow-hover: 0 6px 18px rgba(0,0,0,0.09);
+    }
+
+    html { scroll-behavior: smooth; }
+
+    body {
+      font-size: 1.05rem;
+      max-width: 860px;
+      margin: 0 auto;
+      padding: 2rem 1.5rem;
+      background: var(--bg);
+      color: var(--ink);
+      line-height: 1.75;
+    }
+
+    .nav-links {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 2rem;
+    }
+
+    .go-back {
+      display: inline-block;
+      padding: 0.4rem 0.9rem;
+      background: var(--card);
+      border: 1px solid var(--edge);
+      color: var(--ink) !important;
+      text-decoration: none;
+      border-radius: 10px;
+      font-size: 0.9rem;
+      box-shadow: var(--shadow);
+      transition: transform 0.15s ease, box-shadow 0.15s ease, color 0.15s ease;
+    }
+    .go-back:hover {
+      transform: translateY(-2px);
+      box-shadow: var(--shadow-hover);
+      color: var(--accent) !important;
+      font-size: 0.9rem;
+    }
+    @media (prefers-reduced-motion: reduce) {
+      html { scroll-behavior: auto; }
+      .go-back { transition: none; }
+      .go-back:hover { transform: none; }
+    }
+
+    /* ── article sheet ── */
+    article {
+      background: var(--card);
+      border: 1px solid var(--edge);
+      border-radius: 12px;
+      box-shadow: var(--shadow);
+      padding: 2.5rem 2.8rem 2.8rem;
+    }
+
+    article h1 {
+      font-size: 1.7rem;
+      margin: 0 0 0.4rem;
+      line-height: 1.3;
+    }
+
+    .byline {
+      text-align: center;
+      font-size: 0.92rem;
+      font-style: italic;
+      color: var(--muted);
+      margin-bottom: 0.3rem;
+    }
+
+    .post-meta {
+      font-size: 0.82rem;
+      font-variant: small-caps;
+      letter-spacing: 0.1em;
+      color: var(--faint);
+      text-align: center;
+      margin-bottom: 1.6rem;
+      padding-bottom: 1rem;
+      border-bottom: 1px solid var(--edge);
+    }
+
+    .post-meta .tag {
+      display: inline-block;
+      color: #777;
+      background: #f0f0f0;
+      border: 1px solid #e3e3e3;
+      border-radius: 20px;
+      padding: 0.05rem 0.6rem;
+      margin-left: 0.5rem;
+      letter-spacing: 0.05em;
+    }
+
+    .post-meta .meta-link {
+      margin-left: 0.9rem;
+      letter-spacing: 0.05em;
+      text-decoration: none;
+    }
+    .post-meta .meta-link:hover { text-decoration: underline; }
+
+    /* ── contents ── */
+    .toc {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 0.1rem 1.4rem;
+      margin: 1.6rem 0 0.6rem;
+      padding: 0.9rem 1.1rem 1rem;
+      background: var(--bg);
+      border: 1px solid var(--edge);
+      border-radius: 10px;
+      font-size: 0.86rem;
+      line-height: 1.55;
+    }
+    .toc-part {
+      grid-column: 1 / -1;
+      font-variant: small-caps;
+      letter-spacing: 0.12em;
+      font-size: 0.74rem;
+      color: var(--faint);
+      margin-bottom: 0.3rem;
+    }
+    .toc a { display: flex; align-items: baseline; gap: 0.35rem; text-decoration: none; padding: 0.12rem 0; }
+    .toc a:hover .t { text-decoration: underline; }
+    .toc .n { flex: 0 0 1.3rem; color: var(--faint); font-variant-numeric: tabular-nums; }
+
+    article h2 {
+      font-size: 1.2rem;
+      text-align: left;
+      margin: 2.4rem 0 0.8rem;
+      scroll-margin-top: 1rem;
+    }
+
+    article p {
+      margin: 0 0 1rem;
+      color: #2c2c2c;
+    }
+
+    article a { color: var(--accent); }
+
+    article ul, article ol {
+      margin: 0 0 1rem;
+      padding-left: 1.4rem;
+    }
+    article li { margin-bottom: 0.35rem; color: #2c2c2c; }
+    article li::before { content: none !important; }
+    article li::marker { content: normal; }
+
+    .eq {
+      margin: 0.4rem 0 1.1rem;
+      overflow-x: auto;
+      overflow-y: hidden;
+    }
+
+    /* ── figures ── */
+    .figure {
+      margin: 1.4rem 0 1.5rem;
+      padding: 1rem 1.1rem 0.9rem;
+      background: #fcfcfc;
+      border: 1px solid var(--edge);
+      border-radius: 10px;
+    }
+
+    .figure-grid-2 {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 0.9rem;
+    }
+
+    .figure canvas {
+      display: block;
+      width: 100%;
+      border-radius: 6px;
+      background: #fff;
+    }
+
+    .figure-caption {
+      margin-top: 0.7rem;
+      font-size: 0.84rem;
+      line-height: 1.55;
+      color: var(--muted);
+    }
+    .figure-caption strong { color: var(--ink); font-weight: 600; }
+
+
+
+    /* ── tables ── */
+    .table-wrap { overflow-x: auto; margin: 1rem 0 1.2rem; }
+    article table {
+      width: 100%;
+      margin: 0;
+      font-size: 0.9rem;
+    }
+    article th, article td { padding: 0.4rem 0.6rem; text-align: left; vertical-align: top; }
+    article th {
+      font-variant: small-caps;
+      letter-spacing: 0.06em;
+      font-weight: 600;
+    }
+    .table-note { font-size: 0.84rem; color: var(--muted) !important; margin-top: -0.6rem; }
+    td.num { text-align: center; font-variant-numeric: tabular-nums; }
+    th.num { text-align: center; }
+
+    /* ── glance box ── */
+    .glance {
+      margin: 1.4rem 0 0.4rem;
+      padding: 0.8rem 1.1rem 0.4rem;
+      border-left: 3px solid var(--accent);
+      background: var(--bg);
+      border-radius: 0 8px 8px 0;
+    }
+    .glance-label {
+      font-variant: small-caps;
+      letter-spacing: 0.12em;
+      font-size: 0.74rem;
+      color: var(--faint);
+    }
+    .glance table { font-size: 0.86rem; background: transparent; }
+    .glance .table-wrap { margin: 0.3rem 0 0.6rem; }
+
+    .refs-label {
+      font-size: 0.75rem;
+      font-variant: small-caps;
+      letter-spacing: 0.13em;
+      color: var(--faint);
+      margin: 2.4rem 0 0.6rem;
+      padding-bottom: 0.4rem;
+      border-bottom: 1px solid var(--edge);
+      scroll-margin-top: 1rem;
+    }
+    article ul.refs { list-style: none; padding-left: 0; }
+    .refs li {
+      font-size: 0.9rem;
+      padding-left: 1.6rem;
+      text-indent: -1.6rem;
+      overflow-wrap: anywhere;
+    }
+
+    .post-footer {
+      margin-top: 2.4rem;
+      padding-top: 1.2rem;
+      border-top: 1px solid var(--edge);
+      font-size: 0.88rem;
+      color: var(--muted);
+    }
+    .post-footer a { color: var(--accent); text-decoration: none; }
+    .post-footer a:hover { text-decoration: underline; }
+
+    footer {
+      text-align: center;
+      margin-top: 2.5rem;
+      font-size: 0.9rem;
+      color: var(--faint);
+    }
+
+    @media (max-width: 720px) {
+      .figure-grid-2 { grid-template-columns: 1fr; }
+      .toc { grid-template-columns: 1fr; }
+    }
+
+    @media (max-width: 580px) {
+      body { padding: 1rem; }
+      article { padding: 1.6rem 1.2rem 2rem; }
+      article h1 { font-size: 1.4rem; }
+      .figure { padding: 0.8rem 0.7rem 0.75rem; }
+    }
+
+    /* ── additions for this page ── */
+    .glance ul { margin: 0.35rem 0 0.7rem; padding-left: 1.2rem; }
+    .glance li { font-size: 0.93rem; margin-bottom: 0.3rem; }
+    .figure-grid-3 {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 0.7rem;
+    }
+    article th mjx-container { font-variant: normal; }
+    @media (max-width: 720px) {
+      .figure-grid-3 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    }
+    @media (max-width: 480px) {
+      .figure-grid-3 { grid-template-columns: 1fr; }
+    }
+  </style>
+
+</head>
+<body>
+
+  <div class="nav-links">
+    <a href="../projects.html" class="go-back">← projects</a>
+    <a href="../index.html" class="go-back">home</a>
+  </div>
+
+  <article>
+    <h1>The Reality Game</h1>
+    <div class="byline">Recreating and extending Cherkashin, Farmer &amp; Lloyd (2009)</div>
+    <div class="post-meta">
+      2026 <span class="tag">simulation</span> <span class="tag">evolutionary game theory</span>
+      <a class="meta-link" href="https://github.com/karthikkriishna/the-reality-game" target="_blank" rel="noopener noreferrer">code ↗</a>
+    </div>
+
+    <p>
+      In an ordinary coin toss it makes no difference how people bet. In the reality game it does: the amount of
+      money on heads changes the chance that heads comes up. Dmitriy Cherkashin, Doyne Farmer and Seth Lloyd
+      introduced the game in 2009 as a stripped-down model of a market in which beliefs feed back into outcomes, so
+      that a popular bet can make itself come true, or undo itself.
+    </p>
+    <p>
+      I wanted to work through the paper properly: rebuild its figures and its Table 1, and then follow up the
+      question it ends on, which is how fast the market’s inefficiency dies out. The code, tests and
+      higher-resolution figures are
+      <a href="https://github.com/karthikkriishna/the-reality-game" target="_blank" rel="noopener noreferrer">on GitHub</a>.
+    </p>
+
+    <div class="glance">
+      <div class="glance-label">What I found</div>
+      <ul>
+        <li>The paper’s figures and Table 1 reproduce. My measured decay rates are within about 0.1 of the paper’s.</li>
+        <li>In the purely subjective game the coin behaves like a Bayesian mixture. This gives the paper’s Figure 3 as a formula, and a player’s chance of ending up with all the wealth equals their starting wealth (<a href="#s4">§4</a>).</li>
+        <li>With infinitely many players the game becomes a Pólya urn, so a million tosses take seconds to simulate (<a href="#s5">§5</a>).</li>
+        <li>On simple test maps the inefficiency dies out twice as fast as the paper predicts, in line with standard stochastic-approximation theory (<a href="#s6">§6</a>).</li>
+        <li>The paper’s own maps are dominated by a few slow runs, which is why their measured rates fall below any prediction (<a href="#s7">§7</a>).</li>
+      </ul>
+    </div>
+
+    <nav class="toc" aria-label="Contents">
+      <div class="toc-part">Contents</div>
+      <div>
+        <a href="#s1"><span class="n">1</span><span class="t">The game</span></a>
+        <a href="#s2"><span class="n">2</span><span class="t">A rational player</span></a>
+        <a href="#s3"><span class="n">3</span><span class="t">How inefficient is the market?</span></a>
+        <a href="#s4"><span class="n">4</span><span class="t">The subjective game is Bayes’ rule</span></a>
+        <a href="#s5"><span class="n">5</span><span class="t">Infinitely many players: a Pólya urn</span></a>
+      </div>
+      <div>
+        <a href="#s6"><span class="n">6</span><span class="t">How fast does the inefficiency vanish?</span></a>
+        <a href="#s7"><span class="n">7</span><span class="t">Why the arctan maps look slower</span></a>
+        <a href="#s8"><span class="n">8</span><span class="t">A die instead of a coin</span></a>
+        <a href="#s9"><span class="n">9</span><span class="t">What I would look at next</span></a>
+        <a href="#refs"><span class="n"></span><span class="t">References</span></a>
+      </div>
+    </nav>
+
+    <!-- ═════════════ 1 ═════════════ -->
+    <h2 id="s1">1. The game</h2>
+    <p>
+      There are $N$ players. Each round they bet all their wealth on a coin. Player $i$ always puts the same fraction
+      $s_i$ of their wealth $w_i$ on heads and the rest on tails. Wealth is measured as a share of the total, so
+      $\sum_i w_i = 1$, and the total bet on heads is
+    </p>
+    <div class="eq">$$p = \sum_i s_i w_i .$$</div>
+    <p>
+      Heads comes up with probability $q(p)$, where $q$ is called the <em>reality map</em>. The betting is
+      pari-mutuel with no house cut: the winners share the whole pot in proportion to what they put on the winning
+      side, so
+    </p>
+    <div class="eq">$$\text{heads: } w_i \to \frac{s_i\, w_i}{p}, \qquad \text{tails: } w_i \to \frac{(1-s_i)\, w_i}{1-p}.$$</div>
+    <p>
+      The reality map sets how much the outcome depends on belief. A constant $q$ is an ordinary coin. With
+      $q(p) = p$ the game is purely subjective: the coin is exactly as biased as the market thinks it is. If $q$
+      decreases in $p$ the game is self-defeating, and if it increases the game is self-reinforcing. Most of the paper
+      uses a family of maps with one parameter,
+    </p>
+    <div class="eq">$$q_\alpha(p) = \frac12 + \frac1\pi \arctan\!\left(\frac{\pi\alpha\,(p - \tfrac12)}{1 - (2p-1)^2}\right),$$</div>
+    <p>
+      whose slope at $p = 1/2$ is $\alpha$. Like the paper, I use 29 players with $s_i = i/30$ and equal starting
+      wealth. Figure 1 shows twelve games for each of the five maps in the paper’s Figure 1.
+    </p>
+
+    <div class="figure" id="fig-1">
+      <div class="figure-grid-3">
+        <canvas id="canvas-traj-sd" data-h="200" role="img" aria-label="Self-defeating map: twelve runs settle at one half"></canvas>
+        <canvas id="canvas-traj-a05" data-h="200" role="img" aria-label="Arctan map with alpha 0.5: twelve runs settle slowly at one half"></canvas>
+        <canvas id="canvas-traj-subj" data-h="200" role="img" aria-label="Purely subjective map: each run settles at a different value"></canvas>
+        <canvas id="canvas-traj-a15" data-h="200" role="img" aria-label="Arctan map with alpha 1.5: runs are pushed to 0 or 1"></canvas>
+        <canvas id="canvas-traj-multi" data-h="200" role="img" aria-label="Multimodal map: the bet locks onto one third or two thirds"></canvas>
+      </div>
+      <div class="figure-caption">
+        <strong>Figure 1.</strong> Twelve games of 2,000 tosses for each map, on a logarithmic time axis (the paper’s
+        Figure 2). Panels (a)–(d) show the probability of heads $q_t$. Panel (e) shows the bet $p_t$ instead, because
+        under the multimodal map $q_t$ jumps between almost 0 and almost 1 nearly every round; the dotted lines are
+        1/3 and 2/3.
+      </div>
+    </div>
+
+    <p>
+      The behaviour matches the paper. Self-defeating maps pull the market to $q = 1/2$. Weakly self-reinforcing
+      maps get there too, more slowly, while strongly self-reinforcing ones push it to 0 or 1, some runs taking a long
+      time to commit. In the purely subjective case nothing pulls the market anywhere, so the first few tosses decide
+      where it ends up, and one player soon owns nearly everything. That case turns out to have an exact solution
+      (<a href="#s4">§4</a>).
+    </p>
+
+    <!-- ═════════════ 2 ═════════════ -->
+    <h2 id="s2">2. A rational player</h2>
+    <p>
+      The paper also asks what happens when someone plays strategically. A rational player who maximises the expected
+      log of her wealth (the Kelly criterion) and bets a fraction $s$ on heads expects, in one round, the log-return
+    </p>
+    <div class="eq">$$r(s) = q \log\frac{s}{p} + (1-q)\log\frac{1-s}{1-p},$$</div>
+    <p>
+      where $p$ now includes her own bet. If she is tiny, her bet does not move $p$, and the best she can do is
+      $s = q$. A large player moves the market. Figure 2 sets her against one fixed player who always bets 1/2,
+      under the strongly self-reinforcing map $\alpha = 2$. When her share of the wealth $w$ is small, following the
+      market is best. Above $w^* = 1/(2\alpha - 1) = 1/3$ she does better by betting away from 1/2, because her own
+      bet pushes reality her way. This is the paper’s Figure 4. The threshold is where the second derivative in the
+      paper’s equation (25) changes sign; I checked that formula against finite differences in the code.
+    </p>
+
+    <div class="figure" id="fig-2">
+      <canvas id="canvas-rational" data-h="280" role="img" aria-label="Expected log-return of the rational player as a function of her strategy s, for four wealth shares"></canvas>
+      <div class="figure-caption">
+        <strong>Figure 2.</strong> Expected log-return per toss for a rational player with wealth share $w$, against a
+        player with $1 - w$ who always bets 1/2 ($\alpha = 2$). The dashed curve is the critical case $w = 1/3$. For
+        $w = 0.6$ her best bets are $s \approx 0.17$ or $0.83$, worth about 0.03 per toss; below $w = 1/3$ the best
+        she can do is bet 1/2 like everyone else.
+      </div>
+    </div>
+
+    <!-- ═════════════ 3 ═════════════ -->
+    <h2 id="s3">3. How inefficient is the market?</h2>
+    <p>
+      If reality and the market disagree, a small rational player can profit. Her best expected log-return per toss,
+      betting $s = q$, is
+    </p>
+    <div class="eq">$$r_t = q_t \log\frac{q_t}{p_t} + (1-q_t)\log\frac{1-q_t}{1-p_t},$$</div>
+    <p>
+      the Kullback–Leibler divergence between the coin and the market’s bet. The paper uses it to measure how
+      inefficient the market is, much like the size of the arbitrage opportunities in a financial market. Averaged over
+      many runs it falls as a power law, $r_t \sim t^{-\gamma}$, and the paper’s main result is that $\gamma$ can be
+      small, so inefficiency can last a very long time.
+    </p>
+    <p>
+      Table 1 compares the paper’s predicted and observed exponents with mine. “$N = 3000$” is the paper’s own
+      setting. “$N \to \infty$” is the limit with infinitely many players, which I explain in <a href="#s5">§5</a> and
+      which can be run for a million tosses. The last column is the prediction derived in <a href="#s6">§6</a>.
+    </p>
+
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>Map</th><th class="num">Slope $\mu$</th><th class="num">Paper: predicted</th><th class="num">Paper: observed</th>
+            <th class="num">Mine: $N = 3000$</th><th class="num">Mine: $N \to \infty$</th><th class="num">Theory (§6)</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr><td>$q = 1/2$</td><td class="num">0</td><td class="num">1</td><td class="num">0.99</td><td class="num">0.97 ± 0.04</td><td class="num">0.99 ± 0.01</td><td class="num">1</td></tr>
+          <tr><td>$q = 1 - p$</td><td class="num">−1</td><td class="num">1</td><td class="num">1.03</td><td class="num">1.02 ± 0.02</td><td class="num">0.98 ± 0.01</td><td class="num">1</td></tr>
+          <tr><td>$\alpha = 0.5$</td><td class="num">0.5</td><td class="num">0.5</td><td class="num">0.49</td><td class="num">0.39 ± 0.18</td><td class="num">0.75 ± 0.13</td><td class="num">1*</td></tr>
+          <tr><td>$\alpha = 0.75$</td><td class="num">0.75</td><td class="num">0.25</td><td class="num">0.13</td><td class="num">0.21 ± 0.02</td><td class="num">0.18 ± 0.01</td><td class="num">0.5</td></tr>
+          <tr><td>$\alpha = 1.5$</td><td class="num">0.54 (end)</td><td class="num">0.23</td><td class="num">0.20</td><td class="num">0.33 ± 0.02</td><td class="num">0.36 ± 0.01</td><td class="num">0.46</td></tr>
+          <tr><td>$\alpha = 2$</td><td class="num">0.41 (end)</td><td class="num">0.30</td><td class="num">0.42</td><td class="num">0.49 ± 0.04</td><td class="num">0.59 ± 0.00</td><td class="num">0.59</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p class="table-note">
+      <strong>Table 1.</strong> Decay exponent $\gamma$ of the average inefficiency. $\mu$ is the slope of the map at the
+      point the market converges to; for $\alpha > 1$ that is an endpoint (0 or 1), where the slope is
+      $8/(\pi^2\alpha)$. I fit $\gamma$ over $t \in [10^3, 10^5]$ for $N = 3000$ (200 runs) and $[10^4, 10^6]$ for
+      $N \to \infty$ (2,000 runs); errors are bootstrap standard errors over runs. *With a $\log t$ correction.
+    </p>
+    <p>
+      My simulations land close to the paper’s observed exponents, so the recreation works. The predicted column is a
+      different story. For $\alpha = 2$ the infinite-player simulation gives 0.59 over two decades of $t$, with a very
+      small error bar, which is about twice the paper’s prediction of 0.30. The next three sections are about this gap.
+    </p>
+
+    <!-- ═════════════ 4 ═════════════ -->
+    <h2 id="s4">4. The subjective game is Bayes’ rule</h2>
+    <p>
+      Take $q = p$ and look at the wealth update again: $w_i \to s_i w_i / p$ after heads. This is exactly Bayes’ rule,
+      if we read $w_i$ as the probability that the coin’s true bias is $s_i$. The total bet $p$ is then the posterior
+      probability of heads, and the coin lands heads with exactly that probability. So the sequence of tosses has the
+      same distribution as this: pick one of the strategies at random, with probability equal to its starting wealth,
+      and then toss an ordinary coin with that bias forever.
+    </p>
+    <p>Two things follow. The number of heads after $t$ tosses is a mixture of binomials,</p>
+    <div class="eq">$$P(m \text{ heads after } t \text{ tosses}) = \sum_i w_i(0) \binom{t}{m} s_i^{\,m}(1-s_i)^{t-m},$$</div>
+    <p>
+      which is the paper’s Figure 3 in closed form. And since each $w_i(t)$ is a bounded martingale, the probability
+      that player $i$ ends up with all the wealth is the wealth they started with. Figure 3 tests this with five
+      players and unequal starting wealth.
+    </p>
+
+    <div class="figure" id="fig-3">
+      <canvas id="canvas-wins" data-h="260" role="img" aria-label="Bar chart comparing each player's starting wealth with the fraction of simulated games they won"></canvas>
+      <div class="figure-caption">
+        <strong>Figure 3.</strong> Five players with $s$ = 0.1, 0.3, 0.5, 0.7 and 0.9 and starting wealth 5%, 10%, 15%,
+        30% and 40%, in the purely subjective game. Grey: starting wealth. Red: the fraction of 2,000 simulated games
+        (1,500 tosses each) that each player ends up winning.
+      </div>
+    </div>
+
+    <p>
+      So a market in which reality is whatever the market believes learns nothing. It just replays its starting beliefs.
+    </p>
+
+    <!-- ═════════════ 5 ═════════════ -->
+    <h2 id="s5">5. Infinitely many players: a Pólya urn</h2>
+    <p>
+      Now spread the strategies evenly over $[0, 1]$ with equal wealth, and let $N \to \infty$. After $h$ heads in
+      $t$ tosses each strategy’s wealth is proportional to $s^h(1-s)^{t-h}$, a Beta distribution, so the total bet on
+      heads is Laplace’s rule of succession:
+    </p>
+    <div class="eq">$$p_t = \frac{h_t + 1}{t + 2}.$$</div>
+    <p>
+      This is a generalised Pólya urn of the kind studied by Hill, Lane and Sudderth (1980). Start with one red and one
+      black ball; at each step, add a red ball with probability $q(\text{fraction of red balls})$ and a black ball
+      otherwise. Under mild conditions on $q$ they proved that the fraction of red converges to a fixed point of $q$,
+      and that every fixed point where $q' &lt; 1$ has a positive chance of being the limit.
+    </p>
+    <p>
+      The reduction helps in two ways. It makes the paper’s mean-field equation,
+      $E[\Delta p_t] = (q_t - p_t)/(t+3)$, exact rather than approximate. And a toss now costs one random number
+      instead of $N$ updates, so I could run 2,000 games of a million tosses each.
+    </p>
+
+    <!-- ═════════════ 6 ═════════════ -->
+    <h2 id="s6">6. How fast does the inefficiency vanish?</h2>
+    <p>
+      Near a fixed point $p^*$ where the slope of the map is $\mu = q'(p^*) &lt; 1$, write $y_t = p_t - p^*$. Then
+    </p>
+    <div class="eq">$$y_{t+1} = \Big(1 - \frac{1-\mu}{t}\Big)\, y_t + \frac{\xi_t}{t},$$</div>
+    <p>
+      where $\xi_t$ is the noise from the coin toss, with variance about $\sigma^2 = p^*(1-p^*)$. This is a
+      Robbins–Monro stochastic approximation scheme. Squaring and taking expectations gives a recursion for
+      $v_t = E[y_t^2]$,
+    </p>
+    <div class="eq">$$v_{t+1} \approx \Big(1 - \frac{2(1-\mu)}{t}\Big)\, v_t + \frac{\sigma^2}{t^2},$$</div>
+    <p>
+      and there are two regimes. If $\mu &lt; 1/2$ the pull towards $p^*$ is strong enough that $v_t \sim 1/t$, the
+      usual size of coin-toss fluctuations. If $\mu &gt; 1/2$ it is too weak to wash out the early tosses, and
+      $v_t \sim t^{-2(1-\mu)}$. (At $\mu = 1/2$ there is a $\log t$ correction.) Near an interior fixed point $r_t$ is
+      proportional to $y_t^2$, while at an endpoint it is proportional to $p_t$ itself, and $E[p_t]$ shrinks by exactly
+      a factor $1 - (1-\mu)/(t+3)$ per toss. Together these give
+    </p>
+    <div class="eq">$$\gamma = \min\big(1,\ 2(1-\mu)\big) \ \ \text{(interior)}, \qquad \gamma = 1 - \mu \ \ \text{(endpoint)}.$$</div>
+    <p>
+      The paper predicts $1 - \mu$ and $(1-\mu)/2$, which is half of these whenever $0 &lt; \mu &lt; 1$. For $\mu &lt; 1/2$
+      the same calculation also gives the constant: $t\, r_t \to (1-\mu)^2 / (2(1-2\mu))$, which is 1/2 for a fair coin
+      and 2/3 for $q = 1 - p$. The simulations give 0.53 and 0.67.
+    </p>
+    <p>
+      To test this without the complications of the arctan maps, I used two families that are not in the paper: linear
+      maps $q = \frac12 + \mu(p - \frac12)$, which have only an interior fixed point, and proportional maps
+      $q = \mu p$, which have only an endpoint. Figure 4 shows the result. The simulations follow the
+      stochastic-approximation line, including the dip at $\mu = 1/2$ caused by the log correction (0.90 simulated,
+      0.905 from iterating the exact recursion).
+    </p>
+
+    <div class="figure" id="fig-4">
+      <div class="figure-grid-2">
+        <canvas id="canvas-exp-int" data-h="270" role="img" aria-label="Measured decay exponent against the slope mu for linear maps, with the stochastic-approximation line and the paper's prediction"></canvas>
+        <canvas id="canvas-exp-end" data-h="270" role="img" aria-label="Measured decay exponent against the slope mu for proportional maps, with the stochastic-approximation line and the paper's prediction"></canvas>
+      </div>
+      <div class="figure-caption">
+        <strong>Figure 4.</strong> Decay exponent $\gamma$ against the slope $\mu$ at the fixed point, for linear maps
+        (interior fixed point at 1/2) and proportional maps (fixed point at 0). Dots: simulations with infinitely
+        many players, 1,500 games of $10^6$ tosses, fitted over $t \in [10^4, 10^6]$; error bars (±2 s.e.) are mostly
+        smaller than the dots. Solid: stochastic approximation. Dashed: the paper’s Section 5.3.
+      </div>
+    </div>
+
+    <p>
+      As far as I can tell, the difference comes from one step in Section 5.3 of the paper. It writes the deviation at
+      time $t$ as a sum of independent kicks from earlier tosses, $\Delta_t \propto t^{\mu-1}\sum_{k\le t} \pm k^{-\mu}$,
+      and takes the size of the sum to be $t^{(1-\mu)/2}$, the square root of $\sum_k k^{-\mu}$. A sum of independent
+      $\pm a_k$ has standard deviation $(\sum_k a_k^2)^{1/2}$, which here grows like $t^{1/2-\mu}$ for $\mu &lt; 1/2$ and
+      stays bounded for $\mu &gt; 1/2$, and that gives the rates above.
+    </p>
+    <p>
+      None of this changes the paper’s qualitative point. Convergence is a power law, and it becomes arbitrarily slow
+      as $\mu \to 1$; it is just faster than the paper predicts.
+    </p>
+
+    <!-- ═════════════ 7 ═════════════ -->
+    <h2 id="s7">7. Why the arctan maps look slower</h2>
+    <p>
+      The arctan maps in Table 1 decay more slowly than either prediction. For $\alpha = 0.75$ the local theory says
+      $\gamma = 0.5$ and the simulation gives 0.18. Figure 5a shows why. Because $q_\alpha(0) = 0$ and
+      $q_\alpha(1) = 1$, the arctan maps bend back towards the diagonal $q = p$ near the edges. Out there the pull back
+      towards 1/2 almost disappears, so a run that wanders far in its first few hundred tosses takes a very long time to
+      come back.
+    </p>
+    <p>
+      These runs are rare, but they dominate the average. At a million tosses, the 5% of runs with the largest
+      inefficiency carry 48% of the total. By toss 1,000 they had typically wandered 0.46 away from 1/2, against 0.30 for
+      a typical run. The median run decays with exponent 0.46, close to the local prediction and almost exactly like
+      the linear map with the same slope (Figure 5b). So the exponents measured for these maps, in the paper and here,
+      describe slow transients rather than the long-run rate.
+    </p>
+
+    <div class="figure" id="fig-5">
+      <div class="figure-grid-2">
+        <canvas id="canvas-slope" data-h="270" role="img" aria-label="Effective slope of the four arctan maps against p, each approaching 1 as p goes to 0"></canvas>
+        <canvas id="canvas-tail" data-h="270" role="img" aria-label="Log-log plot of inefficiency over time for alpha 0.75: the mean decays slowly while the median and the linear map decay faster"></canvas>
+      </div>
+      <div class="figure-caption">
+        <strong>Figure 5.</strong> (a) The effective slope $(q(p) - \tfrac12)/(p - \tfrac12)$ of the arctan maps. It
+        equals $\alpha$ at $p = 1/2$ and goes to 1 at the edge, where there is no restoring drift (the maps are
+        symmetric about 1/2). (b) Inefficiency over time for $\alpha = 0.75$ with infinitely many players, 2,000 games:
+        the mean over games, the median game, and the mean for the linear map with the same slope.
+      </div>
+    </div>
+
+    <!-- ═════════════ 8 ═════════════ -->
+    <h2 id="s8">8. A die instead of a coin</h2>
+    <p>
+      The idea for this section comes from Tyler’s blog post
+      <a href="https://tylerb23.github.io/technical/2026/06/14/reality-game.html" target="_blank" rel="noopener noreferrer">Recreating the Reality Game</a>,
+      which replaces the coin with a die. There are 720 players, one for each ordering of
+      $(1, 2, \dots, 6)/21$: everyone bets something on every face, no two players bet the same way, and the market
+      starts out uniform. Under the self-defeating map $q_l = (1 - p_l)/5$ the probabilities keep wandering within about
+      ±0.02 of 1/6 and wealth stays spread out, because nobody bets evenly on all six faces. Under $q = p$ one player
+      ends up with everything, and by the argument in <a href="#s4">§4</a> each of the 720 is equally likely to be that
+      player.
+    </p>
+
+    <div class="figure" id="fig-6">
+      <div class="figure-grid-2">
+        <canvas id="canvas-dice-sd" data-h="230" role="img" aria-label="Probability of each face after 2,000 rolls under the self-defeating map"></canvas>
+        <canvas id="canvas-dice-subj" data-h="230" role="img" aria-label="Probability of each face after 2,000 rolls under the purely subjective map"></canvas>
+      </div>
+      <div class="figure-caption">
+        <strong>Figure 6.</strong> Probability of each face after 2,000 rolls, 720 players. Dotted: 1/6. In this
+        game the richest player ends with <span id="dice-top-sd">a small share</span> of the wealth under the
+        self-defeating map and <span id="dice-top-subj">all of it</span> under $q = p$.
+      </div>
+    </div>
+
+    <!-- ═════════════ 9 ═════════════ -->
+    <h2 id="s9">9. What I would look at next</h2>
+    <ul>
+      <li>Turn §7 into a result: show how the weak drift near the edges fattens the tail of $y_t$, rather than only seeing it in simulations.</li>
+      <li>Let the rational player of §2 trade every round, and see how fast she drains the fixed player.</li>
+      <li>Check whether the gap between the paper’s observed exponents and the local theory closes for maps that do not have fixed points at 0 and 1.</li>
+    </ul>
+
+    <div class="refs-label" id="refs">References</div>
+    <ul class="refs">
+      <li>Cherkashin, D., Farmer, J. D., &amp; Lloyd, S. (2009). The reality game. <em>Journal of Economic Dynamics and Control, 33</em>(5), 1091–1105. <a href="https://doi.org/10.1016/j.jedc.2009.02.002" target="_blank" rel="noopener noreferrer">https://doi.org/10.1016/j.jedc.2009.02.002</a> (preprint: <a href="https://arxiv.org/abs/0902.0100" target="_blank" rel="noopener noreferrer">arXiv:0902.0100</a>)</li>
+      <li>Hill, B. M., Lane, D., &amp; Sudderth, W. (1980). A strong law for some generalized urn processes. <em>Annals of Probability, 8</em>(2), 214–226. <a href="https://doi.org/10.1214/aop/1176994772" target="_blank" rel="noopener noreferrer">https://doi.org/10.1214/aop/1176994772</a></li>
+      <li>Pemantle, R. (2007). A survey of random processes with reinforcement. <em>Probability Surveys, 4</em>, 1–79. <a href="https://doi.org/10.1214/07-PS094" target="_blank" rel="noopener noreferrer">https://doi.org/10.1214/07-PS094</a></li>
+      <li>Robbins, H., &amp; Monro, S. (1951). A stochastic approximation method. <em>Annals of Mathematical Statistics, 22</em>(3), 400–407.</li>
+    </ul>
+
+    <div class="post-footer">
+      Thanks for reading. Corrections are welcome: <a href="mailto:ms24132@iisermohali.ac.in">write to me</a>.
+      The code, tests and every figure in higher resolution are
+      <a href="https://github.com/karthikkriishna/the-reality-game" target="_blank" rel="noopener noreferrer">on GitHub</a>.
+    </div>
+  </article>
+
+  <footer>&copy; 2026 Karthik Krishna</footer>
+
+  <script>
+  (function () {
+    'use strict';
+
+    // ── palette (matches the site's CSS variables) ──
+    const PAL = {
+      bg: '#ffffff',
+      ink: '#1c1c1c',
+      accent: '#8b1a1a',
+      accentSoft: 'rgba(139, 26, 26, 0.45)',
+      muted: '#555555',
+      faint: '#999999',
+      grid: 'rgba(28, 28, 28, 0.08)',
+      barOff: '#e4e4e4',
+      barOffEdge: '#bdbdbd'
+    };
+
+    const font = (size, style) =>
+      `${style || ''} ${size}px ${getComputedStyle(document.body).fontFamily || 'Georgia, serif'}`.trim();
+
+    function setupCanvas(id) {
+      const canvas = document.getElementById(id);
+      if (!canvas) return null;
+      const height = parseInt(canvas.dataset.h, 10) || 250;
+      canvas.style.height = height + 'px';
+      const width = Math.max(canvas.clientWidth, 200);
+      const dpr = Math.min(window.devicePixelRatio || 1, 3);
+      canvas.width = Math.round(width * dpr);
+      canvas.height = Math.round(height * dpr);
+      const ctx = canvas.getContext('2d');
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      return { canvas, ctx, width, height };
+    }
+
+    const SUP = { '-': '⁻', '0': '⁰', '1': '¹', '2': '²', '3': '³', '4': '⁴', '5': '⁵', '6': '⁶', '7': '⁷', '8': '⁸', '9': '⁹' };
+    const pow10 = v => '10' + String(Math.round(Math.log10(v))).split('').map(c => SUP[c]).join('');
+
+    // Axes with optional log scales (xLog / yLog take ranges and ticks in data units).
+    function drawAxes(ctx, pad, w, h, o) {
+      const plotW = w - pad.left - pad.right;
+      const plotH = h - pad.top - pad.bottom;
+      const fx = o.xLog ? Math.log10 : (v => v);
+      const fy = o.yLog ? Math.log10 : (v => v);
+      const x0 = fx(o.xMin), x1 = fx(o.xMax), y0 = fy(o.yMin), y1 = fy(o.yMax);
+      const toX = x => pad.left + ((fx(x) - x0) / (x1 - x0)) * plotW;
+      const toY = y => pad.top + plotH - ((fy(y) - y0) / (y1 - y0)) * plotH;
+
+      ctx.fillStyle = PAL.bg; ctx.fillRect(0, 0, w, h);
+
+      if (o.title) {
+        ctx.fillStyle = PAL.ink;
+        ctx.font = font(12, '600');
+        ctx.textAlign = 'center';
+        ctx.fillText(o.title, pad.left + plotW / 2, 16);
+      }
+
+      ctx.font = font(10);
+      ctx.strokeStyle = PAL.grid;
+      ctx.lineWidth = 1;
+      (o.xTicks || []).forEach(t => {
+        const px = toX(t);
+        ctx.beginPath(); ctx.moveTo(px, pad.top); ctx.lineTo(px, pad.top + plotH); ctx.stroke();
+        ctx.fillStyle = PAL.muted; ctx.textAlign = 'center';
+        ctx.fillText(o.xFmt ? o.xFmt(t) : String(t), px, pad.top + plotH + 13);
+      });
+      (o.yTicks || []).forEach(t => {
+        const py = toY(t);
+        ctx.beginPath(); ctx.moveTo(pad.left, py); ctx.lineTo(pad.left + plotW, py); ctx.stroke();
+        ctx.fillStyle = PAL.muted; ctx.textAlign = 'right';
+        ctx.fillText(o.yFmt ? o.yFmt(t) : String(t), pad.left - 5, py + 3.5);
+      });
+
+      ctx.strokeStyle = PAL.ink;
+      ctx.strokeRect(pad.left, pad.top, plotW, plotH);
+
+      ctx.fillStyle = PAL.ink;
+      ctx.font = font(11.5, 'italic');
+      if (o.xLabel) { ctx.textAlign = 'center'; ctx.fillText(o.xLabel, pad.left + plotW / 2, h - 5); }
+      if (o.yLabel) {
+        ctx.save();
+        ctx.translate(11, pad.top + plotH / 2);
+        ctx.rotate(-Math.PI / 2);
+        ctx.textAlign = 'center';
+        ctx.fillText(o.yLabel, 0, 0);
+        ctx.restore();
+      }
+
+      const clip = () => { ctx.save(); ctx.beginPath(); ctx.rect(pad.left, pad.top, plotW, plotH); ctx.clip(); };
+      return { plotW, plotH, toX, toY, clip, unclip: () => ctx.restore() };
+    }
+
+    // items: [colour, label, style] with style undefined (line), 'dash', 'dot' or 'box'
+    function legend(ctx, x, y, items) {
+      ctx.font = font(10.5); ctx.textAlign = 'left';
+      items.forEach(([color, label, style], i) => {
+        const yy = y + i * 15;
+        ctx.save();
+        if (style === 'dot') {
+          ctx.fillStyle = color; ctx.beginPath(); ctx.arc(x + 7, yy - 5, 3.2, 0, 2 * Math.PI); ctx.fill();
+        } else if (style === 'box') {
+          ctx.fillStyle = color[0]; ctx.strokeStyle = color[1] || color[0];
+          ctx.fillRect(x + 2, yy - 10, 10, 9); ctx.strokeRect(x + 2.5, yy - 9.5, 9, 8);
+        } else {
+          ctx.strokeStyle = color; ctx.lineWidth = 2;
+          if (style === 'dash') ctx.setLineDash([5, 3]);
+          ctx.beginPath(); ctx.moveTo(x, yy - 5); ctx.lineTo(x + 14, yy - 5); ctx.stroke();
+        }
+        ctx.restore();
+        ctx.fillStyle = PAL.ink; ctx.fillText(label, x + 19, yy - 1.5);
+      });
+    }
+
+    function polyline(ctx, pts, g) {
+      ctx.beginPath();
+      let pen = false;
+      pts.forEach(([x, y]) => {
+        if (!isFinite(y)) { pen = false; return; }
+        const px = g.toX(x), py = g.toY(y);
+        if (pen) ctx.lineTo(px, py); else { ctx.moveTo(px, py); pen = true; }
+      });
+      ctx.stroke();
+    }
+
+    // ── the game ──
+    function mulberry32(a) {
+      return function () {
+        a |= 0; a = (a + 0x6D2B79F5) | 0;
+        let t = Math.imul(a ^ (a >>> 15), 1 | a);
+        t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+        return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+      };
+    }
+
+    function arctanQ(p, a) {
+      const d = 1 - (2 * p - 1) ** 2;
+      if (d <= 0) return p;
+      return 0.5 + Math.atan((Math.PI * a * (p - 0.5)) / d) / Math.PI;
+    }
+
+    const MAPS = {
+      sd:    { title: '(a) self-defeating, q = 1 − p', q: p => 1 - p },
+      a05:   { title: '(b) arctan, α = 0.5',          q: p => arctanQ(p, 0.5) },
+      subj:  { title: '(c) purely subjective, q = p',  q: p => p },
+      a15:   { title: '(d) arctan, α = 1.5',          q: p => arctanQ(p, 1.5) },
+      multi: { title: '(e) multimodal: the bet p',     q: p => (3 * p) % 1 }
+    };
+
+    // One game: returns the bet p_t and probability q_t for every toss, and the final wealth.
+    function playCoin(q, s, w0, T, rng, record) {
+      const n = s.length, w = Float64Array.from(w0);
+      const P = record ? new Float64Array(T) : null;
+      const Q = record ? new Float64Array(T) : null;
+      for (let t = 0; t < T; t++) {
+        let p = 0;
+        for (let i = 0; i < n; i++) p += s[i] * w[i];
+        const qt = q(p);
+        if (record) { P[t] = p; Q[t] = qt; }
+        if (rng() < qt) { const inv = 1 / p; for (let i = 0; i < n; i++) w[i] *= s[i] * inv; }
+        else { const inv = 1 / (1 - p); for (let i = 0; i < n; i++) w[i] *= (1 - s[i]) * inv; }
+      }
+      return { P, Q, w };
+    }
+
+    // ── Figure 1: twelve games for each map (fixed seeds) ──
+    const T_GAME = 2000, N_GAMES = 12;
+    const S29 = Float64Array.from({ length: 29 }, (_, i) => (i + 1) / 30);
+    const W29 = new Float64Array(29).fill(1 / 29);
+    const GAMES = {};
+
+    function renderGame() {
+      Object.keys(MAPS).forEach((key, k) => {
+        if (!GAMES[key]) {
+          GAMES[key] = [];
+          for (let r = 0; r < N_GAMES; r++) {
+            const out = playCoin(MAPS[key].q, S29, W29, T_GAME, mulberry32(1000 * (k + 1) + r), true);
+            GAMES[key].push(key === 'multi' ? out.P : out.Q);
+          }
+        }
+        const s = setupCanvas('canvas-traj-' + key);
+        if (!s) return;
+        const ctx = s.ctx;
+        const pad = { top: 24, right: 10, bottom: 34, left: 34 };
+        const g = drawAxes(ctx, pad, s.width, s.height, {
+          title: MAPS[key].title, xLog: true, xMin: 1, xMax: T_GAME, yMin: 0, yMax: 1,
+          xTicks: [1, 10, 100, 1000], yTicks: [0, 0.5, 1],
+          xLabel: 'toss t', yLabel: key === 'multi' ? 'p' : 'q'
+        });
+        g.clip();
+        if (key === 'multi') {
+          ctx.strokeStyle = PAL.faint; ctx.lineWidth = 1; ctx.setLineDash([2, 3]);
+          [1 / 3, 2 / 3].forEach(v => polyline(ctx, [[1, v], [T_GAME, v]], g));
+          ctx.setLineDash([]);
+        }
+        ctx.strokeStyle = PAL.accentSoft; ctx.lineWidth = 1;
+        GAMES[key].forEach(arr => polyline(ctx, Array.from(arr, (v, t) => [t + 1, v]), g));
+        g.unclip();
+      });
+    }
+
+    // ── Figure 2: rational player ──
+    const ratR = (sv, w) => {
+      const p = w * sv + (1 - w) * 0.5;
+      const q = arctanQ(p, 2);
+      return q * Math.log(sv / p) + (1 - q) * Math.log((1 - sv) / (1 - p));
+    };
+
+    function renderRational() {
+      const s = setupCanvas('canvas-rational');
+      if (!s) return;
+      const ctx = s.ctx;
+      const pad = { top: 26, right: 16, bottom: 36, left: 50 };
+      const g = drawAxes(ctx, pad, s.width, s.height, {
+        title: 'Expected log-return of the rational player (α = 2)',
+        xMin: 0, xMax: 1, yMin: -0.06, yMax: 0.06,
+        xTicks: [0, 0.25, 0.5, 0.75, 1], yTicks: [-0.06, -0.03, 0, 0.03, 0.06],
+        yFmt: v => (v === 0 ? '0' : v.toFixed(2).replace('-', '−')),
+        xLabel: 'her strategy s (fraction bet on heads)', yLabel: 'r(s)'
+      });
+      g.clip();
+      ctx.strokeStyle = PAL.muted; ctx.lineWidth = 1;
+      polyline(ctx, [[0, 0], [1, 0]], g);
+      const CURVES = [[0.2, PAL.faint, false], [1 / 3, PAL.faint, true], [0.45, PAL.ink, false], [0.6, PAL.accent, false]];
+      CURVES.forEach(([w, color, dashed]) => {
+        const pts = [];
+        for (let i = 1; i < 800; i++) { const sv = i / 800; pts.push([sv, Math.max(ratR(sv, w), -1)]); }
+        ctx.strokeStyle = color; ctx.lineWidth = 2; ctx.setLineDash(dashed ? [5, 3] : []);
+        polyline(ctx, pts, g);
+      });
+      ctx.setLineDash([]);
+      g.unclip();
+      legend(ctx, pad.left + 10, pad.top + 16, [
+        [PAL.accent, 'w = 0.6'], [PAL.ink, 'w = 0.45'], [PAL.faint, 'w = 1/3', 'dash'], [PAL.faint, 'w = 0.2']
+      ]);
+    }
+
+    // ── Figure 3: who wins the subjective game ──
+    const WINS = { s: Float64Array.from([0.1, 0.3, 0.5, 0.7, 0.9]), w0: Float64Array.from([0.05, 0.1, 0.15, 0.3, 0.4]),
+                   games: 2000, T: 1500, seed: 1, freq: null };
+
+    function simulateWins() {
+      const n = WINS.s.length, counts = new Array(n).fill(0);
+      const rng = mulberry32(WINS.seed * 15485863 + 3);
+      for (let k = 0; k < WINS.games; k++) {
+        const { w } = playCoin(p => p, WINS.s, WINS.w0, WINS.T, rng, false);
+        let best = 0;
+        for (let i = 1; i < n; i++) if (w[i] > w[best]) best = i;
+        counts[best]++;
+      }
+      WINS.freq = counts.map(c => c / WINS.games);
+    }
+
+    function renderWins() {
+      if (!WINS.freq) simulateWins();
+      const s = setupCanvas('canvas-wins');
+      if (!s) return;
+      const ctx = s.ctx;
+      const pad = { top: 26, right: 16, bottom: 36, left: 46 };
+      const n = WINS.s.length;
+      const g = drawAxes(ctx, pad, s.width, s.height, {
+        title: 'Starting wealth vs. share of games won',
+        xMin: -0.5, xMax: n - 0.5, yMin: 0, yMax: 0.5,
+        yTicks: [0, 0.1, 0.2, 0.3, 0.4, 0.5], yFmt: v => Math.round(v * 100) + '%',
+        xLabel: 'player (strategy s)', yLabel: 'probability'
+      });
+      const bw = Math.min(26, (g.plotW / n) * 0.3);
+      ctx.font = font(10); ctx.textAlign = 'center';
+      for (let i = 0; i < n; i++) {
+        const cx = g.toX(i);
+        const y0 = g.toY(0);
+        // starting wealth
+        let y = g.toY(WINS.w0[i]);
+        ctx.fillStyle = PAL.barOff; ctx.fillRect(cx - bw - 1, y, bw, y0 - y);
+        ctx.strokeStyle = PAL.barOffEdge; ctx.strokeRect(cx - bw - 0.5, y + 0.5, bw - 1, y0 - y - 1);
+        // share won
+        y = g.toY(WINS.freq[i]);
+        ctx.fillStyle = PAL.accent; ctx.fillRect(cx + 1, y, bw, y0 - y);
+        ctx.fillStyle = PAL.muted;
+        ctx.fillText(Math.round(WINS.freq[i] * 1000) / 10 + '%', cx + 1 + bw / 2, y - 4);
+        ctx.fillText('s = ' + WINS.s[i], cx, pad.top + g.plotH + 13);
+      }
+      legend(ctx, pad.left + 10, pad.top + 16, [[[PAL.barOff, PAL.barOffEdge], 'starting wealth', 'box'], [[PAL.accent], 'share of games won', 'box']]);
+    }
+
+    // ── Figure 4: exponents (data from experiments/fig6_exponents.py) ──
+    const EXP = {
+      interior: { mu: [-0.5, -0.25, 0, 0.25, 0.4, 0.5, 0.6, 0.75, 0.9],
+                  g:  [1.001, 0.981, 1.009, 0.980, 0.967, 0.899, 0.772, 0.501, 0.225],
+                  se: [0.011, 0.012, 0.012, 0.013, 0.010, 0.007, 0.004, 0.002, 0.001] },
+      endpoint: { mu: [0.1, 0.25, 0.5, 0.75, 0.9],
+                  g:  [0.900, 0.750, 0.502, 0.264, 0.136],
+                  se: [0.002, 0.002, 0.001, 0.001, 0.001] }
+    };
+    const gSA = (mu, ep) => (ep ? 1 - mu : Math.min(1, 2 * (1 - mu)));
+    const gPaper = (mu, ep) => (ep ? (1 - mu) / 2 : (mu < 0 ? 1 : 1 - mu));
+
+    function renderExpPanel(id, key, ep, title, withLegend) {
+      const s = setupCanvas(id);
+      if (!s) return;
+      const ctx = s.ctx;
+      const pad = { top: 26, right: 14, bottom: 36, left: 44 };
+      const xMin = ep ? 0 : -0.6;
+      const g = drawAxes(ctx, pad, s.width, s.height, {
+        title, xMin, xMax: 1, yMin: 0, yMax: 1.1,
+        xTicks: ep ? [0, 0.25, 0.5, 0.75, 1] : [-0.5, 0, 0.5, 1], yTicks: [0, 0.25, 0.5, 0.75, 1],
+        xFmt: v => String(v).replace('-', '−'),
+        xLabel: 'slope μ at the fixed point', yLabel: 'exponent γ'
+      });
+      g.clip();
+      const line = f => { const pts = []; for (let i = 0; i <= 400; i++) { const mu = xMin + (i / 400) * (1 - xMin); pts.push([mu, f(mu)]); } return pts; };
+      ctx.strokeStyle = PAL.faint; ctx.lineWidth = 1.8; ctx.setLineDash([5, 3]);
+      polyline(ctx, line(mu => gPaper(mu, ep)), g);
+      ctx.setLineDash([]);
+      ctx.strokeStyle = PAL.accent; ctx.lineWidth = 2;
+      polyline(ctx, line(mu => gSA(mu, ep)), g);
+      const d = EXP[key];
+      ctx.strokeStyle = PAL.ink; ctx.fillStyle = PAL.ink; ctx.lineWidth = 1;
+      d.mu.forEach((mu, i) => {
+        const x = g.toX(mu);
+        ctx.beginPath(); ctx.moveTo(x, g.toY(d.g[i] - 2 * d.se[i])); ctx.lineTo(x, g.toY(d.g[i] + 2 * d.se[i])); ctx.stroke();
+        ctx.beginPath(); ctx.arc(x, g.toY(d.g[i]), 3.3, 0, 2 * Math.PI); ctx.fill();
+      });
+      g.unclip();
+      if (withLegend) {
+        legend(ctx, pad.left + 10, pad.top + g.plotH - 34, [
+          [PAL.ink, 'simulation', 'dot'], [PAL.accent, 'stochastic approximation'], [PAL.faint, 'paper, Sec. 5.3', 'dash']
+        ]);
+      }
+    }
+
+    function renderExp() {
+      renderExpPanel('canvas-exp-int', 'interior', false, 'Interior: q = ½ + μ(p − ½)', true);
+      renderExpPanel('canvas-exp-end', 'endpoint', true, 'Endpoint: q = μp', false);
+    }
+
+    // ── Figure 5: the arctan tail (data from experiments/fig7_arctan_tail.py) ──
+    const TAIL = {"t":[2.0,3.0,4.0,5.0,6.0,7.0,8.0,9.0,11.0,12.0,14.0,15.0,17.0,19.0,22.0,25.0,28.0,35.0,39.0,44.0,56.0,63.0,79.0,99.0,125.0,158.0,199.0,251.0,354.0,501.0,707.0,999.0,1412.0,2238.0,3548.0,5623.0,8912.0,15850.0,28180.0,50120.0,100000.0,199500.0,446700.0,1000000.0],"mean":[0.002355,0.002189,0.002136,0.002064,0.002049,0.001994,0.001985,0.00195,0.001945,0.001934,0.001892,0.001896,0.00187,0.001851,0.001837,0.001814,0.001792,0.001747,0.001733,0.001715,0.001667,0.00166,0.001638,0.001605,0.001576,0.001534,0.001498,0.001463,0.00141,0.001353,0.001285,0.001219,0.001158,0.001079,0.0009948,0.0009167,0.0008401,0.0007513,0.000669,0.0005972,0.0005212,0.000456,0.0003923,0.0003395],"median":[0.003746,0.001133,0.002597,0.002425,0.001989,0.001648,0.001383,0.001925,0.001458,0.002072,0.00167,0.001808,0.001817,0.001538,0.00167,0.001773,0.001857,0.001595,0.001336,0.00159,0.001574,0.001458,0.001427,0.001425,0.001431,0.001262,0.001174,0.001069,0.0009874,0.0009063,0.0008219,0.0006898,0.00063,0.000554,0.0004667,0.0003839,0.0003217,0.0002489,0.0001956,0.0001558,0.0001128,8.19e-05,5.447e-05,3.754e-05],"linear":[0.006289,0.00778,0.008911,0.009282,0.009742,0.00985,0.01005,0.009944,0.009735,0.009773,0.009603,0.009423,0.009138,0.008735,0.0083,0.007835,0.007328,0.00655,0.006154,0.005812,0.005193,0.004893,0.004338,0.003901,0.003437,0.003069,0.002737,0.002411,0.002008,0.001683,0.001409,0.001171,0.0009825,0.0007785,0.0006185,0.0004877,0.0003863,0.0002898,0.0002182,0.0001636,0.0001155,8.145e-05,5.431e-05,3.624e-05]};
+
+    function renderTail() {
+      let s = setupCanvas('canvas-slope');
+      if (s) {
+        const ctx = s.ctx;
+        const pad = { top: 26, right: 44, bottom: 36, left: 40 };
+        const g = drawAxes(ctx, pad, s.width, s.height, {
+          title: '(a) Effective slope of the arctan maps', xMin: 0, xMax: 0.5, yMin: 0.4, yMax: 2.1,
+          xTicks: [0, 0.1, 0.2, 0.3, 0.4, 0.5], yTicks: [0.5, 1, 1.5, 2],
+          xLabel: 'bet on heads p', yLabel: 'slope'
+        });
+        g.clip();
+        ctx.strokeStyle = PAL.faint; ctx.lineWidth = 1; ctx.setLineDash([2, 3]);
+        polyline(ctx, [[0, 1], [0.5, 1]], g);
+        ctx.setLineDash([]);
+        ctx.strokeStyle = PAL.accent; ctx.lineWidth = 1.8;
+        [0.5, 0.75, 1.5, 2].forEach(a => {
+          const pts = [];
+          for (let i = 1; i < 500; i++) { const p = i / 1000; pts.push([p, (arctanQ(p, a) - 0.5) / (p - 0.5)]); }
+          polyline(ctx, pts, g);
+        });
+        g.unclip();
+        ctx.font = font(10.5); ctx.textAlign = 'left'; ctx.fillStyle = PAL.ink;
+        [0.5, 0.75, 1.5, 2].forEach(a => ctx.fillText('α = ' + a, g.toX(0.5) + 4, g.toY(a) + 3.5));
+        ctx.fillStyle = PAL.muted; ctx.font = font(10, 'italic');
+        ctx.fillText('slope 1: no pull back', g.toX(0.19), g.toY(1) - 5);
+      }
+
+      s = setupCanvas('canvas-tail');
+      if (s) {
+        const ctx = s.ctx;
+        const pad = { top: 26, right: 14, bottom: 36, left: 46 };
+        const g = drawAxes(ctx, pad, s.width, s.height, {
+          title: '(b) Inefficiency over time, α = 0.75', xLog: true, yLog: true,
+          xMin: 1, xMax: 1e6, yMin: 1e-5, yMax: 3e-2,
+          xTicks: [1, 1e2, 1e4, 1e6], yTicks: [1e-5, 1e-4, 1e-3, 1e-2],
+          xFmt: pow10, yFmt: pow10, xLabel: 'toss t', yLabel: 'r'
+        });
+        g.clip();
+        const series = (key, color, dash) => {
+          ctx.strokeStyle = color; ctx.lineWidth = 2; ctx.setLineDash(dash ? [5, 3] : []);
+          polyline(ctx, TAIL.t.map((t, i) => [t, TAIL[key][i]]), g);
+          ctx.setLineDash([]);
+        };
+        series('median', PAL.ink, false);
+        series('mean', PAL.accent, false);
+        series('linear', PAL.faint, true);  // on top: it runs along the median late on
+        g.unclip();
+        legend(ctx, pad.left + 10, pad.top + g.plotH - 34, [
+          [PAL.accent, 'arctan: mean over games'], [PAL.ink, 'arctan: median game'], [PAL.faint, 'linear μ = 0.75: mean', 'dash']
+        ]);
+      }
+    }
+
+    // ── Figure 6: dice ──
+    function permutations(arr) {
+      if (arr.length <= 1) return [arr.slice()];
+      const out = [];
+      arr.forEach((x, i) => {
+        const rest = arr.slice(0, i).concat(arr.slice(i + 1));
+        permutations(rest).forEach(p => out.push([x].concat(p)));
+      });
+      return out;
+    }
+    const DICE_S = Float64Array.from(permutations([1, 2, 3, 4, 5, 6]).flat().map(v => v / 21));
+    const DICE = { seed: 1, T: 2000, res: null };
+
+    function playDice(qmap, rng) {
+      const n = 720, L = 6, w = new Float64Array(n).fill(1 / n), p = new Float64Array(L);
+      let q = new Float64Array(L);
+      for (let t = 0; t < DICE.T; t++) {
+        p.fill(0);
+        for (let i = 0; i < n; i++) { const wi = w[i], o = i * L; for (let l = 0; l < L; l++) p[l] += DICE_S[o + l] * wi; }
+        q = qmap(p);
+        let u = rng(), face = L - 1;
+        for (let l = 0; l < L; l++) { u -= q[l]; if (u < 0) { face = l; break; } }
+        const inv = 1 / p[face];
+        for (let i = 0; i < n; i++) w[i] *= DICE_S[i * L + face] * inv;
+      }
+      let top = 0;
+      for (let i = 0; i < n; i++) if (w[i] > top) top = w[i];
+      return { q: Array.from(q), top };
+    }
+
+    function simulateDice() {
+      const rng = mulberry32(DICE.seed * 32452843 + 11);
+      DICE.res = {
+        sd: playDice(p => Float64Array.from(p, v => (1 - v) / 5), rng),
+        subj: playDice(p => Float64Array.from(p), rng)
+      };
+    }
+
+    function renderDicePanel(id, res, title) {
+      const s = setupCanvas(id);
+      if (!s) return;
+      const ctx = s.ctx;
+      const pad = { top: 26, right: 12, bottom: 36, left: 42 };
+      const g = drawAxes(ctx, pad, s.width, s.height, {
+        title, xMin: 0.5, xMax: 6.5, yMin: 0, yMax: 0.4,
+        yTicks: [0, 0.1, 0.2, 0.3, 0.4], xLabel: 'face', yLabel: 'probability'
+      });
+      const bw = Math.min(34, (g.plotW / 6) * 0.6);
+      ctx.font = font(10); ctx.textAlign = 'center';
+      res.q.forEach((v, l) => {
+        const cx = g.toX(l + 1), y0 = g.toY(0), y = g.toY(v);
+        ctx.fillStyle = PAL.accent; ctx.fillRect(cx - bw / 2, y, bw, y0 - y);
+        ctx.fillStyle = PAL.muted; ctx.fillText(String(l + 1), cx, pad.top + g.plotH + 13);
+      });
+      ctx.strokeStyle = PAL.ink; ctx.lineWidth = 1; ctx.setLineDash([2, 3]);
+      ctx.beginPath(); ctx.moveTo(pad.left, g.toY(1 / 6)); ctx.lineTo(pad.left + g.plotW, g.toY(1 / 6)); ctx.stroke();
+      ctx.setLineDash([]);
+    }
+
+    function renderDice() {
+      if (!DICE.res) simulateDice();
+      renderDicePanel('canvas-dice-sd', DICE.res.sd, 'Self-defeating, q = (1 − p)/5');
+      renderDicePanel('canvas-dice-subj', DICE.res.subj, 'Purely subjective, q = p');
+      const a = document.getElementById('dice-top-sd'), b = document.getElementById('dice-top-subj');
+      if (a) a.textContent = Math.round(DICE.res.sd.top * 100) + '%';
+      if (b) b.textContent = Math.round(DICE.res.subj.top * 100) + '%';
+    }
+
+    // ── lazy rendering: draw each figure as it nears the viewport ──
+    const figs = [['fig-1', renderGame], ['fig-2', renderRational], ['fig-3', renderWins],
+                  ['fig-4', renderExp], ['fig-5', renderTail], ['fig-6', renderDice]]
+      .map(([id, render]) => ({ el: document.getElementById(id), render, done: false, w: 0 }))
+      .filter(f => f.el);
+
+    function run(f) {
+      f.w = f.el.clientWidth;
+      try { f.render(); } catch (err) { console.error('figure ' + f.el.id + ' failed:', err); }
+      f.done = true;
+    }
+
+    if ('IntersectionObserver' in window) {
+      const io = new IntersectionObserver(entries => {
+        entries.forEach(e => {
+          if (!e.isIntersecting) return;
+          const f = figs.find(x => x.el === e.target);
+          if (f && !f.done) run(f);
+          io.unobserve(e.target);
+        });
+      }, { rootMargin: '600px 0px' });
+      figs.forEach(f => io.observe(f.el));
+    } else {
+      figs.forEach(run);
+    }
+
+    let resizeTimer;
+    window.addEventListener('resize', () => {
+      clearTimeout(resizeTimer);
+      resizeTimer = setTimeout(() => figs.forEach(f => { if (f.done && f.el.clientWidth !== f.w) run(f); }), 150);
+    });
+
+    if (document.fonts && document.fonts.ready) {
+      document.fonts.ready.then(() => figs.forEach(f => { if (f.done) run(f); }));
+    }
+
+  })();
+  </script>
+</body>
+</html>

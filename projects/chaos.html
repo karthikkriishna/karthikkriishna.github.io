@@ -1,0 +1,2452 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Karthik Krishna | Deterministic Chaos</title>
+  <link rel="stylesheet" href="https://latex.vercel.app/style.css" />
+  <script>
+    window.MathJax = {
+      tex: {
+        inlineMath: [['$', '$'], ['\\(', '\\)']],
+        displayMath: [['$$', '$$'], ['\\[', '\\]']]
+      }
+    };
+  </script>
+  <script id="MathJax-script" async src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
+  <style>
+    :root {
+      --bg: #f9f9f9;
+      --card: #ffffff;
+      --edge: #e8e8e8;
+      --ink: #1c1c1c;
+      --muted: #555;
+      --faint: #999;
+      --accent: #8b1a1a;
+      --shadow: 0 1px 3px rgba(0,0,0,0.05);
+      --shadow-hover: 0 6px 18px rgba(0,0,0,0.09);
+    }
+
+    html { scroll-behavior: smooth; }
+
+    body {
+      font-size: 1.05rem;
+      max-width: 860px;
+      margin: 0 auto;
+      padding: 2rem 1.5rem;
+      background: var(--bg);
+      color: var(--ink);
+      line-height: 1.75;
+    }
+
+    .nav-links {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 2rem;
+    }
+
+    .go-back {
+      display: inline-block;
+      padding: 0.4rem 0.9rem;
+      background: var(--card);
+      border: 1px solid var(--edge);
+      color: var(--ink) !important;
+      text-decoration: none;
+      border-radius: 10px;
+      font-size: 0.9rem;
+      box-shadow: var(--shadow);
+      transition: transform 0.15s ease, box-shadow 0.15s ease, color 0.15s ease;
+    }
+    .go-back:hover {
+      transform: translateY(-2px);
+      box-shadow: var(--shadow-hover);
+      color: var(--accent) !important;
+      font-size: 0.9rem;
+    }
+    @media (prefers-reduced-motion: reduce) {
+      html { scroll-behavior: auto; }
+      .go-back { transition: none; }
+      .go-back:hover { transform: none; }
+    }
+
+    /* ── article sheet ── */
+    article {
+      background: var(--card);
+      border: 1px solid var(--edge);
+      border-radius: 12px;
+      box-shadow: var(--shadow);
+      padding: 2.5rem 2.8rem 2.8rem;
+    }
+
+    article h1 {
+      font-size: 1.7rem;
+      margin: 0 0 0.4rem;
+      line-height: 1.3;
+    }
+
+    .byline {
+      text-align: center;
+      font-size: 0.92rem;
+      font-style: italic;
+      color: var(--muted);
+      margin-bottom: 0.3rem;
+    }
+
+    .post-meta {
+      font-size: 0.82rem;
+      font-variant: small-caps;
+      letter-spacing: 0.1em;
+      color: var(--faint);
+      text-align: center;
+      margin-bottom: 1.6rem;
+      padding-bottom: 1rem;
+      border-bottom: 1px solid var(--edge);
+    }
+
+    .post-meta .tag {
+      display: inline-block;
+      color: #777;
+      background: #f0f0f0;
+      border: 1px solid #e3e3e3;
+      border-radius: 20px;
+      padding: 0.05rem 0.6rem;
+      margin-left: 0.5rem;
+      letter-spacing: 0.05em;
+    }
+
+    .post-meta .meta-link {
+      margin-left: 0.9rem;
+      letter-spacing: 0.05em;
+      text-decoration: none;
+    }
+    .post-meta .meta-link:hover { text-decoration: underline; }
+
+    /* ── contents ── */
+    .toc {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 0.3rem 1.4rem;
+      margin: 1.6rem 0 0.6rem;
+      padding: 0.9rem 1.1rem 1rem;
+      background: var(--bg);
+      border: 1px solid var(--edge);
+      border-radius: 10px;
+      font-size: 0.86rem;
+      line-height: 1.55;
+    }
+    .toc-part {
+      font-variant: small-caps;
+      letter-spacing: 0.12em;
+      font-size: 0.74rem;
+      color: var(--faint);
+      margin-bottom: 0.3rem;
+    }
+    .toc a { display: flex; align-items: baseline; gap: 0.35rem; text-decoration: none; padding: 0.12rem 0; }
+    .toc a:hover .t { text-decoration: underline; }
+    .toc .n { flex: 0 0 1.3rem; color: var(--faint); font-variant-numeric: tabular-nums; }
+
+    /* ── part dividers ── */
+    .part-label {
+      font-size: 0.76rem;
+      font-variant: small-caps;
+      letter-spacing: 0.14em;
+      color: var(--faint);
+      margin: 3.2rem 0 0.4rem;
+      padding-bottom: 0.4rem;
+      border-bottom: 1px solid var(--edge);
+    }
+    .part-intro {
+      font-style: italic;
+      color: var(--muted) !important;
+      font-size: 0.97rem;
+    }
+
+    article h2 {
+      font-size: 1.2rem;
+      text-align: left;
+      margin: 2.4rem 0 0.8rem;
+      scroll-margin-top: 1rem;
+    }
+    .part-label + .part-intro + h2 { margin-top: 1.4rem; }
+
+    article p {
+      margin: 0 0 1rem;
+      color: #2c2c2c;
+    }
+
+    article a { color: var(--accent); }
+
+    article ul, article ol {
+      margin: 0 0 1rem;
+      padding-left: 1.4rem;
+    }
+    article li { margin-bottom: 0.35rem; color: #2c2c2c; }
+    article li::before { content: none !important; }
+    article li::marker { content: normal; }
+
+    article code {
+      background: #f0f0f0;
+      border: 1px solid #e3e3e3;
+      border-radius: 5px;
+      padding: 0.1rem 0.35rem;
+      font-size: 0.85em;
+    }
+
+    .eq {
+      margin: 0.4rem 0 1.1rem;
+      overflow-x: auto;
+      overflow-y: hidden;
+    }
+
+    .so-what {
+      font-size: 0.95rem;
+      color: var(--muted) !important;
+      border-left: 2px solid var(--edge);
+      padding-left: 0.9rem;
+    }
+
+    /* ── figures ── */
+    .figure {
+      margin: 1.4rem 0 1.5rem;
+      padding: 1rem 1.1rem 0.9rem;
+      background: #fcfcfc;
+      border: 1px solid var(--edge);
+      border-radius: 10px;
+    }
+
+    .figure-grid-2 {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 0.9rem;
+    }
+
+    .figure canvas {
+      display: block;
+      width: 100%;
+      border-radius: 6px;
+      background: #fff;
+    }
+
+    .figure .stack-gap { height: 0.6rem; }
+
+    .figure-caption {
+      margin-top: 0.7rem;
+      font-size: 0.84rem;
+      line-height: 1.55;
+      color: var(--muted);
+    }
+    .figure-caption strong { color: var(--ink); font-weight: 600; }
+
+    .canvas-toolbar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 0.5rem;
+      min-height: 1.9rem;
+      margin-bottom: 0.35rem;
+      font-size: 0.76rem;
+      color: var(--faint);
+      font-variant: small-caps;
+      letter-spacing: 0.08em;
+    }
+
+    .btn-subtle, .copy-btn, .chip {
+      background: var(--card);
+      border: 1px solid var(--edge);
+      border-radius: 6px;
+      padding: 0.12rem 0.55rem;
+      font-size: 0.75rem;
+      color: var(--accent);
+      cursor: pointer;
+      font-family: inherit;
+    }
+    .btn-subtle:hover, .copy-btn:hover, .chip:hover { border-color: #d8cfcf; background: var(--bg); }
+    .chip.on { background: var(--accent); border-color: var(--accent); color: #fff; }
+
+    /* interactive controls */
+    .controls {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 0.5rem 0.8rem;
+      margin: 0 0 0.6rem;
+      font-size: 0.85rem;
+      color: var(--muted);
+    }
+    .controls label { font-style: italic; }
+    .controls input[type="range"] { flex: 1 1 180px; accent-color: var(--accent); margin: 0; }
+    .controls .readout {
+      min-width: 13.5rem;
+      font-variant-numeric: tabular-nums;
+      color: var(--ink);
+    }
+    .controls .chips { display: flex; flex-wrap: wrap; gap: 0.35rem; }
+    .try-it {
+      font-variant: small-caps;
+      letter-spacing: 0.1em;
+      font-size: 0.74rem;
+      color: var(--accent);
+    }
+
+    #canvas-lorenz-3d { cursor: grab; touch-action: pan-y; }
+    #canvas-lorenz-3d:active { cursor: grabbing; }
+
+    /* ── tables ── */
+    .table-wrap { overflow-x: auto; margin: 1rem 0 1.2rem; }
+    article table {
+      width: 100%;
+      margin: 0;
+      font-size: 0.9rem;
+    }
+    article th, article td { padding: 0.4rem 0.6rem; text-align: left; }
+    article th {
+      font-variant: small-caps;
+      letter-spacing: 0.06em;
+      font-weight: 600;
+    }
+    .table-note { font-size: 0.84rem; color: var(--muted) !important; margin-top: -0.6rem; }
+    td.yes { color: var(--ink); }
+    td.no { color: #b9b9b9; }
+
+    /* ── note + code ── */
+    .note {
+      margin: 1.3rem 0;
+      padding: 0.6rem 1.2rem;
+      border-left: 3px solid var(--accent);
+      background: var(--bg);
+      border-radius: 0 8px 8px 0;
+      font-size: 0.95rem;
+      color: var(--muted);
+    }
+
+    .code-wrap {
+      position: relative;
+      margin: 0.8rem 0 1.2rem;
+      background: #f0f0f0;
+      border: 1px solid #e3e3e3;
+      border-radius: 8px;
+      padding: 0.8rem 1rem;
+      overflow-x: auto;
+    }
+    article .code-wrap pre {
+      margin: 0;
+      padding: 0;
+      background: transparent;
+      border: none;
+      font-size: 0.85rem;
+      line-height: 1.6;
+    }
+    article .code-wrap code { background: none; border: none; padding: 0; }
+    .copy-btn { position: absolute; top: 0.55rem; right: 0.6rem; }
+
+    .refs-label {
+      font-size: 0.75rem;
+      font-variant: small-caps;
+      letter-spacing: 0.13em;
+      color: var(--faint);
+      margin: 2rem 0 0.6rem;
+      padding-bottom: 0.4rem;
+      border-bottom: 1px solid var(--edge);
+    }
+    .refs li { font-size: 0.9rem; }
+
+    .post-footer {
+      margin-top: 2.4rem;
+      padding-top: 1.2rem;
+      border-top: 1px solid var(--edge);
+      font-size: 0.88rem;
+      color: var(--muted);
+    }
+    .post-footer a { color: var(--accent); text-decoration: none; }
+    .post-footer a:hover { text-decoration: underline; }
+
+    footer {
+      text-align: center;
+      margin-top: 2.5rem;
+      font-size: 0.9rem;
+      color: var(--faint);
+    }
+
+    @media (max-width: 720px) {
+      .figure-grid-2 { grid-template-columns: 1fr; }
+      .toc { grid-template-columns: 1fr; row-gap: 0; }
+      .toc > div + div > .toc-part:first-child { margin-top: 0.7rem; }
+      .toc .toc-spacer { display: none; }
+    }
+
+    @media (max-width: 580px) {
+      body { padding: 1rem; }
+      article { padding: 1.6rem 1.2rem 2rem; }
+      article h1 { font-size: 1.4rem; }
+      .figure { padding: 0.8rem 0.7rem 0.75rem; }
+      .controls .readout { min-width: 0; }
+    }
+  </style>
+</head>
+<body>
+
+  <div class="nav-links">
+    <a href="../projects.html" class="go-back">← projects</a>
+    <a href="../index.html" class="go-back">home</a>
+  </div>
+
+  <article>
+    <h1>Deterministic Chaos: A Walk-Through</h1>
+    <div class="byline">Summer 2025 reading project</div>
+    <div class="post-meta">
+      2025 <span class="tag">reading project</span> <span class="tag">nonlinear dynamics</span>
+      <a class="meta-link" href="https://github.com/karthikkriishna/chaos" target="_blank" rel="noopener noreferrer">code &amp; full report ↗</a>
+    </div>
+
+    <p>
+      In summer 2025, I did a reading project on chaos. The question behind it was how a fully deterministic rule can produce behavior that looks random.
+      I worked through Strogatz’s <em>Nonlinear Dynamics and Chaos</em> alongside Dr. Sudeshna Sinha's recorded lectures and
+      checked each piece of analysis with a small numerical experiment in Python. I wrote it all up as a
+      report with a reproducible codebase, <em>Maps, flows and chaos</em>, and the numbers quoted here come from
+      that report.
+    </p>
+    <p>
+      This page follows roughly the same order as the report: one-dimensional maps, then continuous flows, then the
+      topics that grew out of them. The figures are computed in your browser when you scroll to them, and the
+      ones marked <span class="try-it">try it</span> have a slider or can be dragged.
+    </p>
+
+    <nav class="toc" aria-label="Contents">
+      <div>
+        <div class="toc-part">Part I · Maps</div>
+        <a href="#s1"><span class="n">1</span><span class="t">Determinism, unpredictability</span></a>
+        <a href="#s2"><span class="n">2</span><span class="t">Stretching &amp; folding</span></a>
+        <a href="#s3"><span class="n">3</span><span class="t">The map that dies on a computer</span></a>
+        <a href="#s4"><span class="n">4</span><span class="t">The logistic map</span></a>
+        <a href="#s5"><span class="n">5</span><span class="t">The road to chaos</span></a>
+        <a href="#s6"><span class="n">6</span><span class="t">Universality &amp; an exact solution</span></a>
+      </div>
+      <div>
+        <div class="toc-part">Part II · Flows</div>
+        <a href="#s7"><span class="n">7</span><span class="t">Flows on a line</span></a>
+        <a href="#s8"><span class="n">8</span><span class="t">Lorenz, Rössler &amp; the plane</span></a>
+        <div class="toc-part" style="margin-top:0.7rem">Part III · Further out</div>
+        <a href="#s9"><span class="n">9</span><span class="t">Chaos in two-dimensional maps</span></a>
+        <a href="#s10"><span class="n">10</span><span class="t">Synchronization</span></a>
+      </div>
+      <div>
+        <div class="toc-part toc-spacer" style="visibility:hidden">·</div>
+        <a href="#s11"><span class="n">11</span><span class="t">Controlling chaos</span></a>
+        <a href="#s12"><span class="n">12</span><span class="t">The Mandelbrot connection</span></a>
+        <a href="#s13"><span class="n">13</span><span class="t">Measuring &amp; predicting chaos</span></a>
+        <a href="#s14"><span class="n">14</span><span class="t">Chaos &amp; randomness</span></a>
+        <a href="#s15"><span class="n">15</span><span class="t">What ties it together</span></a>
+      </div>
+    </nav>
+
+    <!-- ═════════════ PART I ═════════════ -->
+    <div class="part-label">Part I · One-dimensional maps</div>
+    <p class="part-intro">One number, updated by the same rule at every step.</p>
+
+    <h2 id="s1">1. Determinism without long-term predictability</h2>
+    <p>
+      By <strong>chaos</strong> we mean long-term unpredictable, random-looking behavior from equations that
+      contain no randomness. The gravitational three-body problem is the standard example. The models come in
+      two kinds:
+    </p>
+    <ul>
+      <li><strong>Discrete-time maps:</strong> $x_{n+1} = F(x_n)$, where the state evolves by repeatedly applying a function.</li>
+      <li><strong>Continuous-time flows:</strong> $\dot{x} = F(x)$, where the state evolves smoothly under a differential equation.</li>
+    </ul>
+    <p>
+      The dimension $N$ of the state space decides whether chaos is possible. A continuous flow needs $N \ge 3$,
+      so that trajectories can wind around each other without crossing; an invertible map needs $N \ge 2$. A
+      <strong>non-invertible</strong> map can be chaotic already at $N = 1$, because it folds the state space
+      and sends two different points to the same image. That makes one-dimensional maps the simplest place to
+      start. Most of what follows uses three tools: <em>fixed points</em> and their stability, the
+      <em>Lyapunov exponent</em> (how fast nearby orbits separate), and the <em>bifurcation diagram</em>
+      (long-run behavior plotted against a parameter).
+    </p>
+
+    <h2 id="s2">2. Stretching, folding and binary shifts</h2>
+    <p>
+      The first two systems are piecewise-linear maps of the unit interval $[0, 1]$: the <strong>tent map</strong>
+      at slope $\mu = 2$ and the <strong>doubling (shift) map</strong>:
+    </p>
+    <div class="eq">$$x_{n+1} = 1 - 2\left|x_n - \tfrac{1}{2}\right|, \qquad x_{n+1} = 2x_n \pmod{1}$$</div>
+    <p>
+      Each map does two things at every step. <strong>Stretching</strong> pulls neighboring points apart by a
+      factor of $2$, so nearby trajectories separate exponentially. <strong>Folding</strong> (the tent map) or
+      wrapping around modulo $1$ (the shift map) keeps the orbit inside $[0, 1]$. Because $|F'| = \mu$ everywhere,
+      the Lyapunov exponent is exactly $\lambda = \ln \mu$: $\ln 2 \approx 0.693$ at $\mu = 2$, and
+      $\ln 1.99 \approx 0.688$ at $\mu = 1.99$, still positive.
+    </p>
+
+    <div class="figure" id="fig-1">
+      <div class="figure-grid-2">
+        <canvas id="canvas-tent-map" data-h="245" role="img" aria-label="Graph of the tent map: a symmetric tent rising from (0,0) to (1/2,1) and falling to (1,0)"></canvas>
+        <canvas id="canvas-shift-map" data-h="245" role="img" aria-label="Graph of the doubling map: two parallel line segments of slope 2"></canvas>
+      </div>
+      <div class="figure-caption">
+        <strong>Figure 1.</strong> Return maps $x_{n+1} = F(x_n)$ on $[0, 1]$, with the diagonal $x_{n+1} = x_n$
+        dashed. <em>Left:</em> the tent map at $\mu = 2$ stretches $[0, 1]$ by two and folds it at $x = 1/2$.
+        <em>Right:</em> the doubling map stretches and wraps; open circles mark the excluded endpoints.
+      </div>
+    </div>
+
+    <p>
+      Writing numbers in binary shows the sensitive dependence directly. Write $x_0 = 0.a_1 a_2 a_3 \dots_2$. Doubling and dropping
+      the integer part gives $x_1 = 0.a_2 a_3 a_4 \dots_2$: each step shifts the binary expansion one place left.
+      A digit far down the expansion has almost no effect at first, but it moves one place toward the front at
+      every step. The same picture counts periodic orbits: the points of period $P$ solve $2^P x - k = x$, so
+      they are $x = k/(2^P - 1)$ for $k = 0, \dots, 2^P - 2$, and there are $2^P - 1$ of them. So there are
+      periodic points everywhere in $[0, 1]$, and all of them are unstable.
+    </p>
+
+    <h2 id="s3">3. The chaotic map that dies on a computer</h2>
+    <p>
+      If you iterate either map in floating point from a random start, the orbit looks chaotic for about 50
+      steps, then lands on <strong>exactly zero</strong> and stays there.
+    </p>
+
+    <div class="figure" id="fig-2">
+      <canvas id="canvas-tent-collapse" data-h="255" role="img" aria-label="Tent map time series that is irregular for 51 steps and then stays at exactly zero from step 52"></canvas>
+      <div class="figure-caption">
+        <strong>Figure 2.</strong> Tent map at $\mu = 2$ from $x_0 = 0.5118216247002567$ (the first draw of NumPy’s
+        <code>default_rng(1)</code>). The orbit is chaotic for 51 steps and hits exact $0$ at $n = 52$.
+      </div>
+    </div>
+
+    <p>
+      A 64-bit IEEE 754 float carries <strong>53 significant bits</strong>. Random-number generators such as
+      Python’s <code>random.random()</code> return numbers of the form $x_0 = k/2^{53}$. Write $k = 2^t m$ with $m$
+      odd. Doubling and subtracting from $1$ are exact for such numbers, so the computer makes no rounding error at
+      all and follows the exact rational orbit:
+    </p>
+    <div class="eq">$$x_n = \frac{2^n k \bmod 2^{53}}{2^{53}} = \frac{2^{n+t} m \bmod 2^{53}}{2^{53}}$$</div>
+    <p>
+      Once $n + t \ge 53$ the numerator is divisible by $2^{53}$, so the orbit hits exact $0$ at step $n = 53 - t$,
+      and $0$ maps to $0$. For odd $k$ ($t = 0$, half of all starts) the collapse comes at step $53$ exactly. The
+      computer’s chaos lasts only as long as the 53 binary digits it started with.
+    </p>
+
+    <div class="figure" id="fig-3">
+      <div class="figure-grid-2">
+        <canvas id="canvas-float-error" data-h="260" role="img" aria-label="Log-scale error of the float64 doubling map from x0 = 1/3, doubling every step until it saturates at step 54"></canvas>
+        <canvas id="canvas-collapse-hist" data-h="260" role="img" aria-label="Histogram of the step at which the doubling map first hits zero, for two kinds of random starts"></canvas>
+      </div>
+      <div class="figure-caption">
+        <strong>Figure 3.</strong> <em>Left:</em> error of the float64 doubling map started at $x_0 = 1/3$, which
+        binary can’t represent exactly, measured against the exact orbit $1/3 \to 2/3 \to 1/3 \to \cdots$ in exact
+        rational arithmetic. The float start is off by $\varepsilon_0 = 2^{-54}/3 \approx 1.9 \times 10^{-17}$, and
+        the error is exactly $2^n \varepsilon_0$ (dashed) until the float orbit hits $0$ at $n = 54$; after that it
+        alternates between $2/3$ and $1/3$. <em>Right:</em> step of the first exact $0$ for 500 random starts of
+        each kind, rerun in your browser: $k/2^{53}$ starts (filled) and 64-bit starts $u/(2^{64}-1)$ (outlined).
+        The dotted line separates collapses after step $53$. In this run, <span id="stat-peak">249</span> of the
+        500 <i>k</i>/2<sup>53</sup> starts collapse at step 53, <span id="stat-late">35%</span> of the 64-bit starts
+        last beyond it, and <span id="stat-tent">the tent map collapses exactly one step after the doubling map
+        for every start</span>.
+      </div>
+    </div>
+
+    <p>
+      In the report’s run of 500 starts, the collapse step equalled $53 - t$ every time: between steps $39$ and
+      $53$, with $237$ starts collapsing at exactly $53$, $131$ at $52$ and $67$ at $51$, close to the fractions
+      $\tfrac12, \tfrac14, \tfrac18$ expected for $t = 0, 1, 2$. Starts built from 64 random bits divided by
+      $2^{64} - 1$, as with <code>os.urandom</code>, keep finer bits when they are below $\tfrac12$, so they can
+      last longer: they collapsed between steps $40$ and $61$, with $34\%$ after step $53$.
+    </p>
+    <p>
+      The tent map collapses exactly one step after the doubling map. Each step of either map removes one binary
+      digit, so both orbits reach $\tfrac12$ at the same step; the doubling map then sends $\tfrac12 \to 0$, while
+      the tent map sends $\tfrac12 \to 1 \to 0$. The control is the tent map at $\mu = 1.99$. There the
+      multiplication is no longer exact, and none of the 500 starts collapsed within 300 steps. Rounding
+      probably keeps replenishing the low-order bits, but the report has no proof of why it never collapses.
+    </p>
+
+    <div class="figure" id="fig-4">
+      <canvas id="canvas-tent-199" data-h="240" role="img" aria-label="Tent map time series at slope 1.99 that stays irregular and never reaches zero"></canvas>
+      <div class="figure-caption">
+        <strong>Figure 4.</strong> The control: the same start at slope $\mu = 1.99$ (first 100 of 300 steps
+        shown). The orbit never reaches $0$; rounding probably keeps replenishing the low-order bits, though
+        this is not proved.
+      </div>
+    </div>
+
+    <p class="so-what">
+      So at slope exactly $2$ the computer follows a different orbit from the true one, and that orbit ends at a
+      fixed point.
+    </p>
+
+    <h2 id="s4">4. The logistic map and its first bifurcations</h2>
+    <p>The <strong>logistic map</strong> is a single quadratic rule:</p>
+    <div class="eq">$$x_{n+1} = r x_n (1 - x_n), \qquad 0 \le r \le 4$$</div>
+    <p>
+      It began as a population model, with $r x_n$ driving growth and $-r x_n^2$ acting as a brake from limited
+      resources. It maps $[0, 1]$ into itself because its peak is $F(1/2) = r/4 \le 1$, and it is non-invertible
+      because $F(x) = F(1 - x)$. A fixed point $x^*$ is linearly stable when its multiplier $\lambda = F'(x^*)$
+      satisfies $|\lambda| < 1$:
+    </p>
+    <ul>
+      <li>$x^* = 0$ is stable for $0 \le r < 1$.</li>
+      <li>At $r = 1$ a <strong>transcritical bifurcation</strong> hands stability to $x^* = 1 - \frac{1}{r}$, whose multiplier is $2 - r$ (stable for $1 < r < 3$).</li>
+      <li>At $r = 3$ the multiplier passes through $-1$ and a stable <strong>period-2 cycle</strong> appears, with composite multiplier $\lambda_2 = -r^2 + 2r + 4$; it stays stable for $3 < r < 1 + \sqrt{6} \approx 3.449$.</li>
+    </ul>
+    <p>
+      A <strong>cobweb diagram</strong> shows this graphically. From $x_n$, go up to the parabola to get
+      $x_{n+1}$, across to the diagonal, and repeat. Near a stable fixed point the path spirals or staircases
+      inward, a cycle traces a closed loop, and a chaotic orbit fills the square. At $r = 3.5$ from $x_0 = 0.456$, the orbit settles after a short
+      transient onto a <strong>period-4 cycle</strong> through $0.3828$, $0.8269$, $0.5009$ and $0.8750$.
+    </p>
+
+    <div class="figure" id="fig-5">
+      <div class="controls">
+        <span class="try-it">try it</span>
+        <label for="r-slider">r</label>
+        <input id="r-slider" type="range" min="2.5" max="4" step="0.001" value="3.5" aria-label="Logistic map parameter r">
+        <span class="readout" id="r-readout">r = 3.500 · period 4</span>
+        <span class="chips" id="r-chips">
+          <button class="chip" type="button" data-r="2.8">2.8</button>
+          <button class="chip" type="button" data-r="3.2">3.2</button>
+          <button class="chip on" type="button" data-r="3.5">3.5</button>
+          <button class="chip" type="button" data-r="3.83">3.83</button>
+          <button class="chip" type="button" data-r="3.9">3.9</button>
+          <button class="chip" type="button" data-r="4">4</button>
+        </span>
+      </div>
+      <div class="figure-grid-2">
+        <canvas id="canvas-cobweb" data-h="270" role="img" aria-label="Cobweb diagram of the logistic map for the chosen r"></canvas>
+        <canvas id="canvas-cobweb-ts" data-h="270" role="img" aria-label="Time series of the logistic map for the chosen r"></canvas>
+      </div>
+      <div class="figure-caption">
+        <strong>Figure 5.</strong> The logistic map from $x_0 = 0.456$. <em>Left:</em> cobweb diagram (the
+        parabola $F(x) = rx(1 - x)$ and the diagonal). <em>Right:</em> the first 60 iterates. Drag the slider: a
+        fixed point at $2.8$, a 2-cycle at $3.2$, the 4-cycle at $3.5$, the period-3 window at $3.83$, and chaos at
+        $3.9$ and $4$. The readout gives the period, or the Lyapunov exponent if the orbit isn’t periodic.
+      </div>
+    </div>
+
+    <h2 id="s5">5. The road to chaos: cascade, windows and intermittency</h2>
+    <p>
+      Beyond $1 + \sqrt{6}$ the algebra gets out of hand, but iterating numerically shows a period-doubling cascade
+      (periods $4, 8, 16, \dots$) that accumulates at $r_\infty \approx 3.5699$. Plotting the long-run values of $x$
+      against $r$ gives the <strong>bifurcation diagram</strong>, and the <strong>Lyapunov exponent</strong>
+      $\lambda(r) = \lim \frac1N \sum \ln|F'(x_n)|$ tells you where it is chaotic: negative on stable cycles, zero
+      at each period doubling, positive in the chaotic bands. At $r = 4$ the report finds $\lambda = 0.6932$, against
+      the exact value $\ln 2 \approx 0.6931$.
+    </p>
+
+    <div class="figure" id="fig-6">
+      <canvas id="canvas-logistic-bif" data-h="290" role="img" aria-label="Bifurcation diagram of the logistic map from r = 2.5 to 4"></canvas>
+      <div class="stack-gap"></div>
+      <canvas id="canvas-logistic-lyap" data-h="190" role="img" aria-label="Lyapunov exponent of the logistic map on the same r axis"></canvas>
+      <div class="figure-caption">
+        <strong>Figure 6.</strong> <em>Top:</em> bifurcation diagram of the logistic map for $r \in [2.5, 4]$,
+        plotting 150 iterates per $r$ after discarding 1,000; dashed lines mark $r_\infty$ and $1 + \sqrt{8}$.
+        <em>Bottom:</em> the Lyapunov exponent on the same $r$ axis. It touches $0$ at each period doubling, plunges
+        at superstable cycles (clipped), is positive in the chaotic bands and dips back below $0$ in the periodic
+        windows.
+      </div>
+    </div>
+
+    <p>
+      <strong>Windows.</strong> The white bands inside the chaotic region are periodic windows. Odd-period
+      windows open through a <em>tangent (saddle-node) bifurcation</em> instead of a period doubling: for period
+      3, a stable and an unstable 3-cycle appear together. This happens where two roots of $F^3(x) = x$ coincide.
+      After dividing out the fixed points, $F^3(x) = x$ becomes a degree-6 polynomial, and its discriminant
+      (computed with sympy, not by hand) vanishes for $r > 0$ only at $r^2 - 2r - 7 = 0$. So the window opens at
+      $r_c = 1 + \sqrt{8} \approx 3.8284$. On a grid of step $10^{-4}$
+      the widest windows are period 3 on $[3.82847, 3.84147]$, period 5 on $[3.73825, 3.74105]$ and period 7 on
+      $[3.70174, 3.70214]$.
+    </p>
+    <p>
+      <strong>Intermittency.</strong> Just below $r_c$ there is no stable 3-cycle yet, but $F^3$ passes very close
+      to the diagonal. The orbit spends long, almost periodic (“laminar”) stretches near where the cycle is about
+      to appear, broken up by chaotic bursts. Theory says the mean laminar length scales as
+      $\varepsilon^{-1/2}$, with $\varepsilon = r_c - r$. The report’s fit gives $\varepsilon^{-0.480}$, about
+      $4\%$ off, and the exponent depends on the threshold and fit range it chose.
+    </p>
+
+    <div class="figure" id="fig-7">
+      <canvas id="canvas-intermittency" data-h="230" role="img" aria-label="Logistic map time series just below the period-3 window, alternating between near-periodic stretches and chaotic bursts"></canvas>
+      <div class="figure-caption">
+        <strong>Figure 7.</strong> The logistic map at $r = r_c - 10^{-3}$. Almost periodic stretches near the
+        3-cycle (dashed: the 3-cycle just inside the window) alternate with chaotic bursts.
+      </div>
+    </div>
+
+    <p>
+      <strong>Sharkovskii’s theorem</strong> says which periods force which. It orders the integers as
+    </p>
+    <div class="eq">$$3 \triangleright 5 \triangleright 7 \triangleright \cdots \triangleright 2\cdot 3 \triangleright 2\cdot 5 \triangleright \cdots \triangleright 2^2 \triangleright 2 \triangleright 1$$</div>
+    <p>
+      and a continuous map of an interval with a cycle of period $p$ has cycles of every period after $p$ in this
+      list. Period 3 is first, so a 3-cycle forces cycles of every period (Li and Yorke’s “period three implies
+      chaos”). The numerical counts of points with exact period $p$ match the theorem:
+    </p>
+
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr><th>$r$</th><th>attractor</th><th>1</th><th>2</th><th>3</th><th>4</th><th>5</th><th>6</th><th>7</th><th>8</th><th>9</th><th>10</th></tr>
+        </thead>
+        <tbody>
+          <tr><td>3.2</td><td>period 2</td><td class="yes">2</td><td class="yes">2</td><td class="no">0</td><td class="no">0</td><td class="no">0</td><td class="no">0</td><td class="no">0</td><td class="no">0</td><td class="no">0</td><td class="no">0</td></tr>
+          <tr><td>3.5</td><td>period 4</td><td class="yes">2</td><td class="yes">2</td><td class="no">0</td><td class="yes">4</td><td class="no">0</td><td class="no">0</td><td class="no">0</td><td class="no">0</td><td class="no">0</td><td class="no">0</td></tr>
+          <tr><td>3.74</td><td>period 5</td><td class="yes">2</td><td class="yes">2</td><td class="no">0</td><td class="yes">4</td><td class="yes">10</td><td class="yes">12</td><td class="yes">14</td><td class="yes">24</td><td class="yes">36</td><td class="yes">60</td></tr>
+          <tr><td>3.84</td><td>period 3</td><td class="yes">2</td><td class="yes">2</td><td class="yes">6</td><td class="yes">4</td><td class="yes">10</td><td class="yes">12</td><td class="yes">28</td><td class="yes">40</td><td class="yes">72</td><td class="yes">110</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p class="table-note">
+      Points of exact period $p = 1, \dots, 10$. Inside the period-5 window every period except 3 is present,
+      which is exactly what $5 \triangleright q$ allows; inside the period-3 window, all of them are.
+    </p>
+
+    <h2 id="s6">6. Universality and an exact solution</h2>
+    <p>
+      The constants in the cascade are shared by a whole class of maps. The ratio of successive bifurcation
+      intervals converges to <strong>Feigenbaum’s</strong> $\delta = 4.6692\dots$, and the ratio of fork widths to
+      $\alpha = -2.502907875\dots$. Repeating the calculation for the
+      <strong>sine map</strong> $x_{n+1} = r\sin(\pi x_n)$, a different formula with the same single quadratic
+      hump, gives the same limits:
+    </p>
+
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr><th>$n$</th><th>$R_n$ (sine)</th><th>$\delta_n$ (sine)</th><th>$\alpha_n$ (sine)</th><th>$\alpha_n$ (logistic)</th></tr>
+        </thead>
+        <tbody>
+          <tr><td>1</td><td>0.777733766</td><td>4.045742</td><td>−2.590697</td><td>−2.654745</td></tr>
+          <tr><td>2</td><td>0.846382172</td><td>4.555853</td><td>−2.521384</td><td>−2.531838</td></tr>
+          <tr><td>4</td><td>0.864694181</td><td>4.664075</td><td>−2.503703</td><td>−2.504113</td></tr>
+          <tr><td>6</td><td>0.865538662</td><td>4.668967</td><td>−2.502943</td><td>−2.502961</td></tr>
+          <tr><td>8</td><td>0.865577406</td><td>4.669191</td><td>−2.502910</td><td>−2.502910</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p class="table-note">
+      $R_n$ are the superstable parameters (where the $2^n$-cycle contains $x = \tfrac12$). For the logistic map the
+      report gets $\delta_8 = 4.669199$; the literature value is $\delta = 4.669201609\dots$
+    </p>
+    <p>
+      The explanation is Feigenbaum’s renormalization argument: near its maximum, the $2^n$-fold iterate of any
+      map with a quadratic hump, rescaled by $\alpha^n$, converges to one universal function, and $\delta$ is an
+      eigenvalue of the doubling operator acting on it. Both maps also have negative Schwarzian derivative
+      ($Sf = -6/(1-2x)^2$ for the logistic map). By Singer’s theorem, every attracting cycle then has to attract
+      the critical point $x = \tfrac12$ or an endpoint. Over the parameter ranges plotted neither endpoint
+      attracts, so there is at most one attracting cycle, which is why the diagrams show one attractor per
+      parameter value.
+    </p>
+    <p>
+      <strong>Chaos with a formula.</strong> At $r = 4$, write $x_0 = \sin^2\theta_0$. Then
+      $4\sin^2\theta_0\cos^2\theta_0 = \sin^2(2\theta_0)$, and by induction
+    </p>
+    <div class="eq">$$x_n = \sin^2\!\left(2^n \theta_0\right).$$</div>
+    <p>
+      The angle doubles at every step, which is the doubling map from Section 2 again, and that is where
+      $\lambda = \ln 2$ comes from. Formally, $h(y) = \sin^2(\pi y/2)$ conjugates the tent map to the logistic map,
+      $h \circ T = F_4 \circ h$, and pushing the tent map’s uniform density through $h$ gives the logistic map’s
+      invariant density $\rho(x) = 1/\big(\pi\sqrt{x(1-x)}\big)$. A float64 orbit first differs from this closed
+      form by more than $0.1$ at $n = 55$, the same 53-bit limit as in Section 3.
+    </p>
+
+    <div class="figure" id="fig-8">
+      <div class="figure-grid-2">
+        <canvas id="canvas-sine-bif" data-h="255" role="img" aria-label="Bifurcation diagram of the sine map, the same shape as the logistic map's"></canvas>
+        <canvas id="canvas-density" data-h="255" role="img" aria-label="Histogram of a long logistic orbit at r = 4 matching the exact U-shaped density"></canvas>
+      </div>
+      <div class="figure-caption">
+        <strong>Figure 8.</strong> <em>Left:</em> bifurcation diagram of the sine map $r\sin(\pi x)$; the cascade
+        and windows have the same shape as Figure 6. <em>Right:</em> histogram of $10^6$ iterates of the logistic
+        map at $r = 4$ against the exact density $1/\big(\pi\sqrt{x(1-x)}\big)$ (dark line).
+      </div>
+    </div>
+
+    <p>
+      <strong>Past $r = 4$.</strong> Now $F(\tfrac12) > 1$, points near the middle leave $[0, 1]$, and once out they
+      run off to $-\infty$. At $r = 4.5$ the first gap is $(\tfrac13, \tfrac23)$; each surviving piece loses its own
+      middle gap at the next step, so the points that never escape form a Cantor set. The surviving fraction decays
+      exponentially, at rates $0.1355$, $0.3615$ and $0.5635$ per step for $r = 4.1$, $4.5$ and $5$, and the
+      survivors’ box-counting dimension falls from about $0.83$ to $0.52$ over the same range.
+    </p>
+
+    <!-- ═════════════ PART II ═════════════ -->
+    <div class="part-label">Part II · Continuous flows</div>
+    <p class="part-intro">Continuous time instead of steps. Chaos now needs at least three dimensions.</p>
+
+    <h2 id="s7">7. Flows on a line, and their bifurcations</h2>
+    <p>
+      For $\dot{x} = f(x)$ on a line, a trajectory can’t turn back, so every bounded trajectory moves monotonically
+      toward a fixed point $x^*$. There is no oscillation and no chaos. For a small perturbation $\eta = x - x^*$,
+      $\dot{\eta} = f'(x^*)\,\eta$, so $\eta(t) = \eta_0 e^{f'(x^*)t}$: $x^*$ is stable if $f'(x^*) < 0$ and unstable
+      if $f'(x^*) > 0$. Writing $f(x) = -V'(x)$ turns the dynamics into an overdamped particle rolling downhill in a
+      potential $V$; for $\dot{x} = x - x^3$ that is the double well $V(x) = -\frac{1}{2}x^2 + \frac{1}{4}x^4$, with
+      stable minima at $x = \pm 1$. Before trusting any simulation, the report checks its integrators’ orders of
+      accuracy (Euler 1, midpoint 2, Runge–Kutta 4) against problems with exact solutions.
+    </p>
+
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr><th>Bifurcation</th><th>Normal form</th><th>What happens</th></tr>
+        </thead>
+        <tbody>
+          <tr><td>Saddle-node</td><td>$\dot{x} = r + x^2$</td><td>Two fixed points collide and annihilate</td></tr>
+          <tr><td>Transcritical</td><td>$\dot{x} = rx - x^2$</td><td>Two fixed points exchange stability</td></tr>
+          <tr><td>Supercritical pitchfork</td><td>$\dot{x} = rx - x^3$</td><td>The origin loses stability to a symmetric pair of stable points</td></tr>
+          <tr><td>Subcritical pitchfork</td><td>$\dot{x} = rx + x^3 - x^5$</td><td>Coexisting stable states, jumps and hysteresis</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <p>
+      For the <strong>subcritical pitchfork</strong> $\dot{x} = rx + x^3 - x^5$, the nonzero fixed points satisfy
+      $x^2 = \frac{1 \pm \sqrt{1 + 4r}}{2}$: the outer branch exists for $r \ge r_s = -\frac{1}{4}$ and the inner one
+      for $-\frac{1}{4} \le r \le 0$. On these branches $f'(x) = 2x^2(1 - 2x^2)$, so the outer branch is stable and
+      the inner one unstable. For $-\frac{1}{4} < r < 0$ the origin and the large-amplitude states are stable at the
+      same time. So sweeping $r$ up and then back down traces a <strong>hysteresis loop</strong>: the jump up and
+      the jump down happen at different values of $r$.
+    </p>
+
+    <div class="figure" id="fig-9">
+      <canvas id="canvas-hysteresis" data-h="280" role="img" aria-label="Bifurcation diagram of the subcritical pitchfork with an upward and a downward parameter sweep forming a hysteresis loop"></canvas>
+      <div class="figure-caption">
+        <strong>Figure 9.</strong> Fixed points of $\dot{x} = rx + x^3 - x^5$ (solid: stable, dashed: unstable) with
+        a sweep computed in your browser: $r$ from $-0.5$ to $0.5$ (blue circles) and back (red squares) on 120
+        values, relaxing for $t = 200$ at each $r$ after a kick of $10^{-4}$. The upward jump comes at
+        $r \approx 0.021$ rather than at $0$: near the bifurcation the origin is only weakly unstable, and escaping
+        takes longer than the relaxation time. The downward jump comes at $r \approx -0.256$, the first grid value
+        below $r_s = -1/4$.
+      </div>
+    </div>
+
+    <h2 id="s8">8. Three dimensions: Lorenz, Rössler, and why the plane is not enough</h2>
+    <p>
+      The standard example of chaos in three dimensions is the <strong>Lorenz system</strong> at
+      $\sigma = 10$, $\beta = \frac{8}{3}$, $\rho = 28$:
+    </p>
+    <div class="eq">$$\dot{x} = \sigma(y - x), \qquad \dot{y} = x(\rho - z) - y, \qquad \dot{z} = xy - \beta z$$</div>
+    <p>
+      Since errors grow exponentially, the report integrates chaotic flows with a high-order adaptive method
+      (DOP853) at tolerances of $10^{-10}$ and $10^{-12}$ instead of the defaults. Trajectories stay on
+      a bounded strange attractor and never repeat. Pairs started $10^{-10}$ apart separate with an exponential
+      slope of $0.902$, within $0.4\%$ of the literature largest Lyapunov exponent $0.9056$. The full Lyapunov
+      spectrum comes out as $(+0.9095,\ -0.0008,\ -14.5754)$: one direction stretches, one (along the flow) is
+      neutral, one contracts, and the sum is $-13.666667 = -(\sigma + 1 + \beta)$, the exact rate at which the flow
+      shrinks phase-space volume.
+    </p>
+
+    <div class="figure" id="fig-10">
+      <div class="figure-grid-2">
+        <div>
+          <div class="canvas-toolbar">
+            <span class="try-it">try it · drag to rotate</span>
+            <button id="reset-lorenz-btn" class="btn-subtle" type="button">Reset view</button>
+          </div>
+          <canvas id="canvas-lorenz-3d" data-h="275" role="img" aria-label="Rotatable 3D view of the butterfly-shaped Lorenz attractor"></canvas>
+        </div>
+        <div>
+          <div class="canvas-toolbar"><span>return map of z maxima</span><span>&nbsp;</span></div>
+          <canvas id="canvas-lorenz-max" data-h="275" role="img" aria-label="Successive maxima of z plotted against each other, forming a sharp tent-shaped curve"></canvas>
+        </div>
+      </div>
+      <div class="figure-caption">
+        <strong>Figure 10.</strong> <em>Left:</em> a trajectory on the Lorenz attractor
+        ($\sigma = 10$, $\beta = 8/3$, $\rho = 28$). <em>Right:</em> each local maximum $z_{n+1}$ of $z(t)$ against
+        the previous one, $z_n$, from a longer run of about 1,300 maxima.
+      </div>
+    </div>
+
+    <p>
+      Lorenz’s own idea connects this back to Part I. Record only the successive maxima of $z(t)$ and plot each
+      against the previous one. The points fall on a sharp, tent-shaped curve, so the three-dimensional flow reduces to a
+      one-dimensional folding map. In the same way, sweeping $c$ in the <strong>Rössler system</strong> with
+      $a = b = 0.2$ and recording the local maxima of $x(t)$ reproduces the period-doubling cascade in continuous
+      time. (The report’s largest Lyapunov exponent for Rössler comes out $7.6\%$ above the literature value, and
+      the report leaves this unexplained.)
+    </p>
+
+    <div class="figure" id="fig-11">
+      <canvas id="canvas-rossler-bif" data-h="270" role="img" aria-label="Bifurcation diagram of the Rössler flow showing period doubling into chaos as c increases"></canvas>
+      <div class="figure-caption">
+        <strong>Figure 11.</strong> Local maxima of $x(t)$ for the Rössler flow ($a = b = 0.2$) as $c$ runs over
+        $[1, 8]$: one value (a limit cycle), splittings near $c \approx 2.8$ and $3.8$, chaotic bands from about
+        $4.2$, with windows. The dotted line marks the classic chaotic value $c = 5.7$.
+      </div>
+    </div>
+
+    <p>
+      <strong>Two dimensions.</strong> By the Poincaré–Bendixson theorem, a bounded flow in the plane can only
+      settle onto a fixed point or a closed orbit. Oscillation is possible, though. In the
+      <strong>Hopf bifurcation</strong> $\dot r = \mu r - r^3$, $\dot\theta = \omega$, a stable circle of radius
+      $\sqrt\mu$ appears as $\mu$ crosses $0$. The <strong>Van der Pol oscillator</strong> settles onto a limit
+      cycle of amplitude $2$ (the report measures $2.0001$ at $\mu = 0.1$). Adding a periodic drive to the double
+      well, $\ddot x + \delta\dot x - x + x^3 = \gamma\cos\omega t$, makes time a third coordinate, so chaos is
+      possible again. At $\delta = 0.3$, $\omega = 1.2$, the widest range of $\gamma$ where the once-per-period
+      samples are aperiodic is $0.411 \le \gamma \le 0.477$.
+    </p>
+
+    <!-- ═════════════ PART III ═════════════ -->
+    <div class="part-label">Part III · Further out</div>
+    <p class="part-intro">Other systems, studied with the same tools.</p>
+
+    <h2 id="s9">9. Chaos in two-dimensional maps</h2>
+    <p>
+      Invertible maps can be chaotic too, but they need two dimensions. The
+      <strong>Hénon map</strong> $x_{n+1} = 1 - a x_n^2 + y_n$, $y_{n+1} = b x_n$ at $a = 1.4$, $b = 0.3$ is invertible,
+      and its Jacobian has determinant $-b$ everywhere, so areas shrink by $0.3$ each step and the two Lyapunov
+      exponents must sum to $\ln 0.3$. The report finds $\lambda_1 = 0.4193$ and $\lambda_2 = -1.6233$, summing to
+      $-1.203973 = \ln 0.3$. The attractor is a folded set of thin strands. Zooming in shows that each strand is
+      made of finer strands, so a cross-section looks like a Cantor set.
+    </p>
+
+    <div class="figure" id="fig-12">
+      <div class="figure-grid-2">
+        <canvas id="canvas-henon" data-h="270" role="img" aria-label="Strange attractor of the Hénon map, a thin folded curve, with a box marking a zoomed region"></canvas>
+        <canvas id="canvas-henon-zoom" data-h="270" role="img" aria-label="Zoom into the Hénon attractor showing the strands splitting into more strands"></canvas>
+      </div>
+      <div class="figure-caption">
+        <strong>Figure 12.</strong> <em>Left:</em> the Hénon attractor ($a = 1.4$, $b = 0.3$). <em>Right:</em> the
+        boxed region magnified, from a longer orbit: what looked like single strands are bundles of finer ones.
+      </div>
+    </div>
+
+    <p>
+      <strong>Arnold’s cat map</strong>, $(x, y) \mapsto (2x + y,\ x + y) \bmod 1$, preserves area (determinant
+      $1$) but stretches by $\frac{3 + \sqrt5}{2}$ along one direction and contracts by its reciprocal along
+      another, so $\lambda = 0.9624$. On an $N \times N$ grid of pixels it is a permutation, so after enough steps
+      every pixel returns to where it started. On a $101 \times 101$ grid the period is $\Pi(101) = 25$, and for every
+      $N \le 200$ the report finds $\Pi(N) \le 3N$.
+    </p>
+
+    <div class="figure" id="fig-13">
+      <canvas id="canvas-cat" data-h="150" role="img" aria-label="A ring-and-cross image scrambled by the cat map and returning to its original form after 25 steps"></canvas>
+      <div class="figure-caption">
+        <strong>Figure 13.</strong> A ring-and-cross pattern on a $101 \times 101$ grid under the cat map, computed in
+        your browser. After a few steps it looks like noise, but at $n = 25$ every pixel is back where it started.
+      </div>
+    </div>
+
+    <p>
+      The <strong>standard map</strong> $p_{n+1} = p_n + K\sin\theta_n$, $\theta_{n+1} = \theta_n + p_{n+1}$
+      (mod $2\pi$) is Hamiltonian, and its Jacobian determinant is exactly $1$, so it has no attractors. Its phase
+      space is a mix of regular curves and a chaotic “sea”. For small $K$ most orbits lie on invariant curves (the KAM
+      picture); the last curve spanning the square, with golden-mean rotation number, breaks near
+      $K_c \approx 0.9716$. The report’s estimate is an upper bound that drops toward this value as runs get
+      longer ($0.9815$ at $2 \times 10^6$ iterations). For large $K$ the Lyapunov exponent approaches $\ln(K/2)$.
+    </p>
+
+    <div class="figure" id="fig-14">
+      <div class="controls">
+        <span class="try-it">try it</span>
+        <label for="k-slider">K</label>
+        <input id="k-slider" type="range" min="0" max="6" step="0.01" value="0.97" aria-label="Standard map parameter K">
+        <span class="readout" id="k-readout">K = 0.97</span>
+        <span class="chips" id="k-chips">
+          <button class="chip" type="button" data-k="0.5">0.5</button>
+          <button class="chip on" type="button" data-k="0.97">0.97</button>
+          <button class="chip" type="button" data-k="1.5">1.5</button>
+          <button class="chip" type="button" data-k="2.5">2.5</button>
+          <button class="chip" type="button" data-k="6">6</button>
+        </span>
+      </div>
+      <canvas id="canvas-standard" data-h="360" role="img" aria-label="Phase portrait of the standard map for the chosen K"></canvas>
+      <div class="figure-caption">
+        <strong>Figure 14.</strong> Phase portrait of the standard map: 256 orbits of 400 steps started on a grid.
+        At $K = 0.5$ almost everything lies on smooth curves with island chains; near $K = 0.97$ the last spanning
+        curves are breaking; by $K = 6$ the chaotic sea covers nearly the whole square.
+      </div>
+    </div>
+
+    <h2 id="s10">10. Synchronization of coupled chaotic maps</h2>
+    <p>
+      Couple two identical logistic maps symmetrically:
+    </p>
+    <div class="eq">$$x_{n+1} = (1-\epsilon)f(x_n) + \epsilon f(y_n), \qquad y_{n+1} = (1-\epsilon)f(y_n) + \epsilon f(x_n).$$</div>
+    <p>
+      If $x_n = y_n$, the two stay equal forever. Whether that state is stable depends on the difference
+      $\delta_n = x_n - y_n$, which obeys
+    </p>
+    <div class="eq">$$\delta_{n+1} = (1 - 2\epsilon)\big[f(x_n) - f(y_n)\big] \approx (1 - 2\epsilon)f'(x_n)\,\delta_n,$$</div>
+    <p>
+      so it grows at the <em>transverse</em> Lyapunov exponent $\lambda_\perp = \lambda + \ln|1 - 2\epsilon|$. At
+      $r = 4$, $\lambda = \ln 2$, and $\lambda_\perp < 0$ exactly when $\frac{1}{4} < \epsilon < \frac{3}{4}$. In
+      that range the two maps follow the same chaotic orbit. On a grid of 400 values the simulation synchronized
+      for $0.251 \le \epsilon \le 0.749$, matching the prediction at every grid point.
+    </p>
+
+    <div class="figure" id="fig-15">
+      <div class="figure-grid-2">
+        <canvas id="canvas-sync" data-h="260" role="img" aria-label="Mean separation of two coupled logistic maps against coupling strength, dropping to zero between 1/4 and 3/4"></canvas>
+        <canvas id="canvas-sync-ts" data-h="260" role="img" aria-label="Separation of two coupled maps over time for four coupling strengths"></canvas>
+      </div>
+      <div class="figure-caption">
+        <strong>Figure 15.</strong> <em>Left:</em> mean separation $\langle |x - y| \rangle$ over the last 1,000 of
+        6,000 steps on 400 values of $\epsilon$. Inside $\frac{1}{4} < \epsilon < \frac{3}{4}$ (dotted) it collapses,
+        to exactly $0$ (drawn at $10^{-17}$) except right at the edges, where convergence is slow. <em>Right:</em>
+        $|x_n - y_n|$ from $x_0 = 0.3$, $y_0 = 0.30001$: it dies out for $\epsilon = 0.3$ and $0.5$, but not for $0.1$
+        or $0.8$.
+      </div>
+    </div>
+
+    <p>
+      Larger networks behave differently. With global (mean-field) coupling, 128 maps at $r = 4$ synchronize for
+      $\epsilon > \frac12$. On a ring of 128 maps with nearest-neighbor coupling they never synchronize, for any
+      $\epsilon$. The longest-wavelength mode is damped by a factor of only about $0.999$ per step, which can’t
+      compete with the map’s doubling. A ring of only 4 maps does synchronize, for $\frac12 < \epsilon < \frac34$.
+    </p>
+
+    <h2 id="s11">11. Controlling chaos</h2>
+    <p>
+      A chaotic orbit comes close to each unstable periodic orbit in the attractor sooner or later. The
+      <strong>OGY method</strong> uses this. Wait until the orbit comes near the unstable fixed point
+      $x^* = 1 - 1/r_0$, then change the parameter slightly so that the next step lands on it. Linearizing
+      $x_{n+1} = F(x_n, r_0 + \delta r_n)$ and asking for $x_{n+1} = x^*$ gives
+    </p>
+    <div class="eq">$$\delta r_n = -\frac{2 - r_0}{x^*(1 - x^*)}\,(x_n - x^*),$$</div>
+    <p>
+      a coefficient of $+9.97$ at $r_0 = 3.9$, where $x^* = 0.7436$ has multiplier $-1.9$. Applying it only
+      within $\eta = 0.02$ of $x^*$, with $|\delta r|$ capped at $0.1$, captured all 1,000 test orbits (median 52
+      steps, maximum 600). Going from $\eta = 0.01$ to $\eta = 0.02$ halves the mean wait, from $149.6$ to $75.3$
+      steps, as you would expect if the chance of entering the window each step is proportional to its width.
+    </p>
+    <p>
+      <strong>Threshold control</strong> is simpler still, and Dr. Sinha has worked on it herself, including an
+      experimental realization with Murali. The rule is to cap the variable: $x_{n+1} = \min\{f(x_n),\, C\}$. If
+      $f(C) \ge C$, which at $r = 4$ means $C < \frac34$, then $x = C$ is a fixed point. The map is flat there (the
+      output is the constant $C$), so the fixed point is superstable. Just above $\frac34$ the cap gives a period-2
+      orbit, and above about $0.9$ the chaos returns.
+    </p>
+
+    <div class="figure" id="fig-16">
+      <div class="figure-grid-2">
+        <canvas id="canvas-ogy" data-h="260" role="img" aria-label="Chaotic logistic orbit that is captured and held at the fixed point by OGY control"></canvas>
+        <canvas id="canvas-threshold" data-h="260" role="img" aria-label="Long-run values of the threshold-controlled logistic map against the threshold"></canvas>
+      </div>
+      <div class="figure-caption">
+        <strong>Figure 16.</strong> <em>Left:</em> OGY control at $r_0 = 3.9$ with $\eta = 0.02$ (shaded band) and
+        $|\delta r| \le 0.1$, from $x_0 = 0.2094$, a start whose capture time equals the median of 52 steps (dashed
+        line). <em>Right:</em> threshold control at $r = 4$: long-run values of $x$ against the cap $C$. For
+        $C < \frac34$ (dotted) the orbit sits on the fixed point $x = C$ (red line).
+      </div>
+    </div>
+
+    <h2 id="s12">12. The Mandelbrot connection</h2>
+    <p>
+      Substituting $z = r(\tfrac12 - x)$ into the logistic map gives $z_{n+1} = z_n^2 + c$ with
+      $c = \frac{r}{2} - \frac{r^2}{4}$ (two lines of algebra). So the logistic map <em>is</em> the Mandelbrot
+      iteration on the real axis, and each landmark from Part I corresponds to a point there:
+    </p>
+
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>$r$</th><th>meaning</th><th>$c(r)$</th></tr></thead>
+        <tbody>
+          <tr><td>$1$</td><td>transcritical bifurcation</td><td>$\tfrac14$ (cusp of the cardioid)</td></tr>
+          <tr><td>$3$</td><td>first period doubling</td><td>$-\tfrac34$ (cardioid meets the period-2 disc)</td></tr>
+          <tr><td>$1 + \sqrt6$</td><td>second period doubling</td><td>$-\tfrac54$</td></tr>
+          <tr><td>$3.5699457$</td><td>accumulation point $r_\infty$</td><td>$-1.4012$</td></tr>
+          <tr><td>$1 + \sqrt8$</td><td>onset of the period-3 window</td><td>$-\tfrac74$ (the small copy of the set)</td></tr>
+          <tr><td>$4$</td><td>full chaos</td><td>$-2$ (the tip)</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="figure" id="fig-17">
+      <canvas id="canvas-mandelbrot" data-h="380" role="img" aria-label="Strip of the Mandelbrot set around the real axis above the logistic bifurcation diagram in matching coordinates"></canvas>
+      <div class="figure-caption">
+        <strong>Figure 17.</strong> <em>Top:</em> a strip of the Mandelbrot set around the real axis, at equal scale
+        on both axes. <em>Bottom:</em> the logistic bifurcation diagram replotted in the coordinates
+        $c = \frac{r}{2} - \frac{r^2}{4}$, $z = r(\frac12 - x)$. Dotted lines mark the values in the table: the
+        bulbs along the real axis are the period-doubling cascade, and the small copy of the set sits on the
+        period-3 window.
+      </div>
+    </div>
+
+    <h2 id="s13">13. Measuring and predicting chaos</h2>
+    <p>
+      In an experiment you usually measure one signal, not the full state. The report records only $x(t)$ from
+      the Lorenz system and checks how much can be recovered from it. The autocorrelation decays within about 2
+      time units, and the spectrum is broadband instead of the sharp lines of a periodic signal.
+      <strong>Delay embedding</strong> (justified by Takens’ theorem) rebuilds the attractor from the vectors
+      $\big(x(t),\, x(t+\tau),\, x(t+2\tau)\big)$, with $\tau = 0.17$ taken from the first minimum of the
+      mutual information.
+    </p>
+    <p>
+      False nearest neighbors drop from $100\%$ in one dimension to $8.2\%$ in two and $0$ in three, so three
+      dimensions are enough. The correlation dimension comes out $D_2 = 2.084$ (literature $\approx 2.05$). The
+      largest Lyapunov exponent estimated from the data alone is $0.933$, within a few percent of the $0.9095$
+      from the equations, though the estimate depends on the fit window. The 0–1 test for chaos gives
+      $K = -0.005$ for a periodic logistic series and $0.998$ for a chaotic one.
+    </p>
+    <p>
+      <strong>Prediction horizon.</strong> If errors grow like $\delta_0 e^{\lambda_1 t}$, they reach a
+      fraction $f$ of the attractor size $\Delta$ after
+    </p>
+    <div class="eq">$$T_{\text{pred}} \approx \frac{1}{\lambda_1}\ln\frac{f\Delta}{\delta_0}.$$</div>
+    <p>
+      The horizon grows only with the <em>logarithm</em> of the initial precision. In the report’s ensembles of
+      1,000 Lorenz trajectories, $T_{\text{pred}} = 12.1,\ 19.0,\ 26.6,\ 32.8$ for
+      $\delta_0 = 10^{-3}, 10^{-6}, 10^{-9}, 10^{-12}$. Making the measurement a million times better buys only
+      about 14 extra time units.
+    </p>
+
+    <div class="figure" id="fig-18">
+      <div class="figure-grid-2">
+        <canvas id="canvas-embed" data-h="270" role="img" aria-label="Lorenz attractor reconstructed from x(t) alone using delay coordinates, showing two lobes"></canvas>
+        <canvas id="canvas-predict" data-h="270" role="img" aria-label="Spread of four Lorenz ensembles over time on a log scale, each growing exponentially until saturating"></canvas>
+      </div>
+      <div class="figure-caption">
+        <strong>Figure 18.</strong> <em>Left:</em> the Lorenz attractor rebuilt from $x(t)$ alone, plotting
+        $x(t+\tau)$ against $x(t)$ with $\tau = 0.17$. The two lobes reappear even though $y$ and $z$ are never used.
+        <em>Right:</em> RMS spread of four ensembles of 40 trajectories started within $\delta_0$ of the same point.
+        Each factor of 1,000 in $\delta_0$ shifts the curve by roughly $\ln(1000)/\lambda_1 \approx 7.6$ time units
+        before it reaches $f\Delta = 7.38$ (dotted).
+      </div>
+    </div>
+
+    <h2 id="s14">14. Chaos and randomness</h2>
+    <p>
+      The report also tests chaotic maps as random number generators. It turns an orbit into bits ($b_n = 1$ if
+      $x_n > \tfrac12$), runs $10^6$ bits from each source through simple statistical tests, and flags a stream
+      if any $p < 10^{-3}$:
+    </p>
+
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>stream</th><th>monobit</th><th>runs</th><th>serial (min $p$)</th><th>$\chi^2$ 8-bit</th><th>result</th></tr></thead>
+        <tbody>
+          <tr><td>logistic $r = 4$</td><td>0.672</td><td>0.416</td><td>0.0975</td><td>0.181</td><td>passes</td></tr>
+          <tr><td>tent $\mu = 2$</td><td>0</td><td>0</td><td>1 (constant)</td><td>0</td><td>fails</td></tr>
+          <tr><td>tent $\mu = 1.99$</td><td>$1.4 \times 10^{-180}$</td><td>$3.5 \times 10^{-126}$</td><td>$3.4 \times 10^{-126}$</td><td>0</td><td>fails</td></tr>
+          <tr><td><code>random.Random(1)</code></td><td>0.9</td><td>0.415</td><td>0.288</td><td>0.0605</td><td>passes</td></tr>
+          <tr><td><code>os.urandom</code> (one run)</td><td>0.799</td><td>0.505</td><td>0.104</td><td>0.859</td><td>passes</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <p>
+      The failures connect to earlier sections. The $\mu = 2$ tent map collapses to $0$ (Section 3), so every bit
+      is zero. The $\mu = 1.99$ tent map is chaotic, but its orbit stays in $[0.005, 1]$ with an uneven density,
+      so its bits are biased and correlated with the previous bit. Being chaotic is not enough to make a good
+      random source. Any deterministic map on a finite set of floats must also repeat eventually: in float32 the
+      logistic orbit from $x_0 = 0.3$ enters a cycle of period $4344$ after $224$ steps. The logistic stream at $r = 4$
+      passes, but its entire future is fixed by one 53-bit starting value, which rules it out for cryptography.
+    </p>
+
+    <h2 id="s15">15. What ties it together</h2>
+    <p>
+      Every chaotic system here is chaotic for the same reason: nearby states are stretched apart exponentially
+      while the state space stays bounded, so the dynamics has to fold. The tent map folds with a straight line
+      and a reflection, and the logistic map with a parabola. The Hénon map stretches and folds in two
+      dimensions, and the cat map stretches and wraps around. Seen through its $z$ maxima, the Lorenz flow turns
+      back into a tent-like map.
+    </p>
+    <p>What I took away from the summer:</p>
+    <ul>
+      <li>One quadratic term, $rx(1 - x)$, already contains period doubling, universal constants, windows of every period and chaos.</li>
+      <li>Simulations are only as good as their arithmetic. The result that stuck with me most was a chaotic map that “died” because a float64 has a 53-bit significand.</li>
+      <li>Analysis and numerics need each other. Stability analysis on paper shows where to look, and plots show the global picture and catch algebra mistakes.</li>
+      <li>It’s worth writing down what you couldn’t explain. The report ties every figure to the script that made it, compares with literature values, and lists its open problems.</li>
+    </ul>
+
+    <div class="note">
+      <strong>Open questions the report leaves:</strong> a proof of why the $\mu = 1.99$ tent map never collapses
+      under float64 rounding; why its Rössler largest Lyapunov exponent sits $7.6\%$ above the literature value;
+      and why the Van der Pol period at $\mu = 10$ is $18\%$ off the large-$\mu$ formula (the gap shrinks to $1.2\%$
+      by $\mu = 80$).
+    </div>
+
+    <p>
+      The repository,
+      <a href="https://github.com/karthikkriishna/chaos" target="_blank" rel="noopener noreferrer">github.com/karthikkriishna/chaos</a>.
+      has the full report, 33 scripts that regenerate every figure, a test suite and continuous integration. 
+      To rebuild the figures:
+    </p>
+    <div class="code-wrap">
+      <button id="copy-cli-btn" class="copy-btn" type="button">Copy</button>
+      <pre><code id="cli-snippet">pip install -e ".[dev]"
+python -m chaos.cli figures --all</code></pre>
+    </div>
+
+    <div class="refs-label">References</div>
+    <ol class="refs">
+      <li>S. H. Strogatz, <em>Nonlinear Dynamics and Chaos: With Applications to Physics, Biology, Chemistry, and Engineering</em>.</li>
+      <li>Dr. Sudeshna Sinha’s recorded lectures on nonlinear dynamics and chaos, IISER Mohali.</li>
+      <li>E. Ott, <em>Chaos in Dynamical Systems</em>, 2nd ed., Cambridge University Press (2002).</li>
+      <li>R. M. May, “Simple mathematical models with very complicated dynamics,” <em>Nature</em> 261, 459–467 (1976).</li>
+      <li>M. J. Feigenbaum, “Quantitative universality for a class of nonlinear transformations,” <em>J. Stat. Phys.</em> 19, 25–52 (1978).</li>
+      <li>D. Singer, “Stable orbits and bifurcation of maps of the interval,” <em>SIAM J. Appl. Math.</em> 35, 260–267 (1978).</li>
+      <li>E. N. Lorenz, “Deterministic nonperiodic flow,” <em>J. Atmos. Sci.</em> 20, 130–141 (1963).</li>
+      <li>O. E. Rössler, “An equation for continuous chaos,” <em>Phys. Lett. A</em> 57, 397–398 (1976).</li>
+      <li>M. Hénon, “A two-dimensional mapping with a strange attractor,” <em>Commun. Math. Phys.</em> 50, 69–77 (1976).</li>
+      <li>E. Ott, C. Grebogi and J. A. Yorke, “Controlling chaos,” <em>Phys. Rev. Lett.</em> 64, 1196 (1990).</li>
+      <li>N. J. Corron, S. D. Pethel and B. A. Hopper, “Controlling chaos with simple limiters,” <em>Phys. Rev. Lett.</em> 84, 3835–3838 (2000).</li>
+      <li>K. Murali and S. Sinha, “Experimental realization of chaos control by thresholding,” <em>Phys. Rev. E</em> 68, 016210 (2003).</li>
+      <li>A. M. Fraser and H. L. Swinney, “Independent coordinates for strange attractors from mutual information,” <em>Phys. Rev. A</em> 33, 1134 (1986).</li>
+      <li>M. B. Kennel, R. Brown and H. D. I. Abarbanel, “Determining embedding dimension for phase-space reconstruction using a geometrical construction,” <em>Phys. Rev. A</em> 45, 3403 (1992).</li>
+      <li>P. Grassberger and I. Procaccia, “Characterization of strange attractors,” <em>Phys. Rev. Lett.</em> 50, 346 (1983).</li>
+      <li>M. T. Rosenstein, J. J. Collins and C. J. De Luca, “A practical method for calculating largest Lyapunov exponents from small data sets,” <em>Physica D</em> 65, 117 (1993).</li>
+      <li>G. A. Gottwald and I. Melbourne, “A new test for chaos in deterministic systems,” <em>Proc. R. Soc. Lond. A</em> 460, 603–611 (2004).</li>
+      <li>J. Sundnes, <em>Solving Ordinary Differential Equations in Python</em>.</li>
+    </ol>
+
+    <div class="post-footer">
+      Thanks for reading. Thoughts, disagreements and corrections are welcome:
+      <a href="mailto:ms24132@iisermohali.ac.in">write to me</a>.
+    </div>
+  </article>
+
+  <footer>&copy; 2026 Karthik Krishna</footer>
+
+  <script>
+  (function () {
+    'use strict';
+
+    // ── palette (matches the site's CSS variables) ──
+    const PAL = {
+      bg: '#ffffff',
+      ink: '#1c1c1c',
+      accent: '#8b1a1a',
+      accentSoft: 'rgba(139, 26, 26, 0.55)',
+      muted: '#555555',
+      faint: '#999999',
+      grid: 'rgba(28, 28, 28, 0.08)',
+      band: 'rgba(139, 26, 26, 0.10)',
+      dot: 'rgba(28, 28, 28, 0.32)',
+      dotStrong: 'rgba(28, 28, 28, 0.55)',
+      secondary: '#2b4c7e',
+      secondaryFill: 'rgba(43, 76, 126, 0.15)'
+    };
+    const SERIES4 = ['#8b1a1a', '#c0705f', '#2b4c7e', '#7f98bf'];
+
+    const SUP = { '-': '⁻', '0': '⁰', '1': '¹', '2': '²', '3': '³', '4': '⁴', '5': '⁵', '6': '⁶', '7': '⁷', '8': '⁸', '9': '⁹' };
+    const pow10 = v => '10' + String(v).split('').map(ch => SUP[ch] || ch).join('');
+
+    // Canvas text uses the page's own font (Latin Modern via latex.css).
+    const font = (size, style) =>
+      `${style || ''} ${size}px ${getComputedStyle(document.body).fontFamily || 'Georgia, serif'}`.trim();
+
+    // Seeded generator so every visitor sees the same "random" runs.
+    function mulberry32(a) {
+      return function () {
+        a |= 0; a = (a + 0x6D2B79F5) | 0;
+        let t = Math.imul(a ^ (a >>> 15), 1 | a);
+        t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+        return (t ^ (t >>> 14)) >>> 0;
+      };
+    }
+
+    // Sizes a canvas for its CSS width and the screen's pixel density.
+    // The design height lives in data-h, so re-renders never compound it.
+    function setupCanvas(id) {
+      const canvas = document.getElementById(id);
+      if (!canvas) return null;
+      const height = parseInt(canvas.dataset.h, 10) || 250;
+      canvas.style.height = height + 'px';
+      const width = Math.max(canvas.clientWidth, 200);
+      const dpr = Math.min(window.devicePixelRatio || 1, 3);
+      canvas.width = Math.round(width * dpr);
+      canvas.height = Math.round(height * dpr);
+      const ctx = canvas.getContext('2d');
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      return { canvas, ctx, width, height, dpr };
+    }
+
+    function drawAxes(ctx, pad, w, h, o) {
+      const plotW = w - pad.left - pad.right;
+      const plotH = h - pad.top - pad.bottom;
+      const toX = x => pad.left + ((x - o.xMin) / (o.xMax - o.xMin)) * plotW;
+      const toY = y => pad.top + plotH - ((y - o.yMin) / (o.yMax - o.yMin)) * plotH;
+
+      if (!o.noClear) { ctx.fillStyle = PAL.bg; ctx.fillRect(0, 0, w, h); }
+
+      if (o.title) {
+        ctx.fillStyle = PAL.ink;
+        ctx.font = font(12, '600');
+        ctx.textAlign = 'center';
+        ctx.fillText(o.title, pad.left + plotW / 2, 16);
+      }
+
+      ctx.font = font(10);
+      ctx.strokeStyle = PAL.grid;
+      ctx.lineWidth = 1;
+
+      (o.xTicks || []).forEach(t => {
+        const px = toX(t);
+        ctx.beginPath(); ctx.moveTo(px, pad.top); ctx.lineTo(px, pad.top + plotH); ctx.stroke();
+        ctx.fillStyle = PAL.muted;
+        ctx.textAlign = 'center';
+        ctx.fillText(o.xFmt ? o.xFmt(t) : String(t), px, pad.top + plotH + 13);
+      });
+
+      (o.yTicks || []).forEach(t => {
+        const py = toY(t);
+        ctx.beginPath(); ctx.moveTo(pad.left, py); ctx.lineTo(pad.left + plotW, py); ctx.stroke();
+        ctx.fillStyle = PAL.muted;
+        ctx.textAlign = 'right';
+        ctx.fillText(o.yFmt ? o.yFmt(t) : String(t), pad.left - 5, py + 3.5);
+      });
+
+      ctx.strokeStyle = PAL.ink;
+      ctx.strokeRect(pad.left, pad.top, plotW, plotH);
+
+      ctx.fillStyle = PAL.ink;
+      ctx.font = font(11.5, 'italic');
+      if (o.xLabel) {
+        ctx.textAlign = 'center';
+        ctx.fillText(o.xLabel, pad.left + plotW / 2, h - 5);
+      }
+      if (o.yLabel) {
+        ctx.save();
+        ctx.translate(o.yLabelX || 11, pad.top + plotH / 2);
+        ctx.rotate(-Math.PI / 2);
+        ctx.textAlign = 'center';
+        ctx.fillText(o.yLabel, 0, 0);
+        ctx.restore();
+      }
+
+      const clip = () => { ctx.save(); ctx.beginPath(); ctx.rect(pad.left, pad.top, plotW, plotH); ctx.clip(); };
+      return { plotW, plotH, toX, toY, clip, unclip: () => ctx.restore() };
+    }
+
+    function dashedLine(ctx, x0, y0, x1, y1, color, dash, width) {
+      ctx.save();
+      ctx.setLineDash(dash || [4, 4]);
+      ctx.strokeStyle = color || PAL.faint;
+      ctx.lineWidth = width || 1;
+      ctx.beginPath(); ctx.moveTo(x0, y0); ctx.lineTo(x1, y1); ctx.stroke();
+      ctx.restore();
+    }
+
+    function series(ctx, g, pts, color, r) {
+      ctx.strokeStyle = color;
+      ctx.lineWidth = 1.3;
+      ctx.beginPath();
+      pts.forEach((v, i) => { const px = g.toX(i), py = g.toY(v); i ? ctx.lineTo(px, py) : ctx.moveTo(px, py); });
+      ctx.stroke();
+      if (r) {
+        ctx.fillStyle = color;
+        pts.forEach((v, i) => { ctx.beginPath(); ctx.arc(g.toX(i), g.toY(v), r, 0, Math.PI * 2); ctx.fill(); });
+      }
+    }
+
+    function legend(ctx, x, y, items) {
+      ctx.font = font(10.5); ctx.textAlign = 'left';
+      items.forEach(([color, label], i) => {
+        ctx.fillStyle = color; ctx.fillRect(x, y + i * 15 - 7, 10, 3);
+        ctx.fillStyle = PAL.ink; ctx.fillText(label, x + 15, y + i * 15 - 2);
+      });
+    }
+
+    function bifurcationColumns(ctx, g, xMin, xMax, cols, F, x0, transient, samples, toYfn) {
+      for (let i = 0; i <= cols; i++) {
+        const p = xMin + (i / cols) * (xMax - xMin);
+        let x = x0;
+        for (let t = 0; t < transient; t++) x = F(x, p);
+        const px = g.toX(p);
+        for (let k = 0; k < samples; k++) { x = F(x, p); ctx.fillRect(px, toYfn ? toYfn(x, p) : g.toY(x), 1, 1); }
+      }
+    }
+
+    const tent2 = x => 1 - 2 * Math.abs(x - 0.5);           // exact on the 2^-53 grid
+    const tentMu = (x, mu) => mu * (0.5 - Math.abs(x - 0.5));
+    const logistic = (x, r) => r * x * (1 - x);
+    const X0_SEED1 = 0.5118216247002567;                    // default_rng(1).random()
+    const R_C = 1 + Math.sqrt(8);
+
+    // ── Figure 1 ──
+    function renderFig1() {
+      const pad = { top: 26, right: 14, bottom: 34, left: 40 };
+      const opts = {
+        xMin: 0, xMax: 1, yMin: 0, yMax: 1.06,
+        xTicks: [0, 0.2, 0.4, 0.6, 0.8, 1], yTicks: [0, 0.2, 0.4, 0.6, 0.8, 1],
+        xFmt: v => v.toFixed(1), yFmt: v => v.toFixed(1), xLabel: 'xₙ', yLabel: 'xₙ₊₁'
+      };
+      const a = setupCanvas('canvas-tent-map');
+      if (a) {
+        const g = drawAxes(a.ctx, pad, a.width, a.height, Object.assign({ title: 'Tent map, μ = 2' }, opts));
+        dashedLine(a.ctx, g.toX(0), g.toY(0), g.toX(1), g.toY(1), PAL.faint, [3, 3]);
+        a.ctx.strokeStyle = PAL.accent; a.ctx.lineWidth = 2;
+        a.ctx.beginPath();
+        a.ctx.moveTo(g.toX(0), g.toY(0)); a.ctx.lineTo(g.toX(0.5), g.toY(1)); a.ctx.lineTo(g.toX(1), g.toY(0));
+        a.ctx.stroke();
+      }
+      const b = setupCanvas('canvas-shift-map');
+      if (b) {
+        const ctx = b.ctx;
+        const g = drawAxes(ctx, pad, b.width, b.height, Object.assign({ title: 'Doubling map, 2xₙ mod 1' }, opts));
+        dashedLine(ctx, g.toX(0), g.toY(0), g.toX(1), g.toY(1), PAL.faint, [3, 3]);
+        ctx.strokeStyle = PAL.accent; ctx.lineWidth = 2;
+        ctx.beginPath(); ctx.moveTo(g.toX(0), g.toY(0)); ctx.lineTo(g.toX(0.5), g.toY(1)); ctx.stroke();
+        ctx.beginPath(); ctx.moveTo(g.toX(0.5), g.toY(0)); ctx.lineTo(g.toX(1), g.toY(1)); ctx.stroke();
+        const dot = (x, y, open) => {
+          ctx.beginPath(); ctx.arc(g.toX(x), g.toY(y), 3.2, 0, Math.PI * 2);
+          if (open) { ctx.fillStyle = PAL.bg; ctx.fill(); ctx.lineWidth = 1.5; ctx.stroke(); }
+          else { ctx.fillStyle = PAL.accent; ctx.fill(); }
+        };
+        dot(0, 0, false); dot(0.5, 0, false); dot(0.5, 1, true); dot(1, 1, true);
+      }
+    }
+
+    // ── Figure 2 ──
+    function renderFig2() {
+      const s = setupCanvas('canvas-tent-collapse');
+      if (!s) return;
+      const pad = { top: 26, right: 16, bottom: 34, left: 44 };
+      const g = drawAxes(s.ctx, pad, s.width, s.height, {
+        title: 'Tent map, μ = 2', xMin: 0, xMax: 100, yMin: -0.04, yMax: 1.05,
+        xTicks: [0, 20, 40, 60, 80, 100], yTicks: [0, 0.2, 0.4, 0.6, 0.8, 1],
+        yFmt: v => v.toFixed(1), xLabel: 'n', yLabel: 'xₙ'
+      });
+      let x = X0_SEED1, zeroAt = -1;
+      const pts = [x];
+      for (let n = 1; n <= 100; n++) { x = tent2(x); pts.push(x); if (x === 0 && zeroAt < 0) zeroAt = n; }
+      if (zeroAt > 0) {
+        dashedLine(s.ctx, g.toX(zeroAt), g.toY(1.05), g.toX(zeroAt), g.toY(-0.04), PAL.faint, [3, 3]);
+        s.ctx.fillStyle = PAL.muted; s.ctx.font = font(10.5, 'italic'); s.ctx.textAlign = 'left';
+        s.ctx.fillText(`exact 0 from n = ${zeroAt}`, g.toX(zeroAt) + 6, g.toY(0.12));
+      }
+      series(s.ctx, g, pts, PAL.accent, 2);
+    }
+
+    // ── Figure 3 ──
+    function renderFig3() {
+      const a = setupCanvas('canvas-float-error');
+      if (a) {
+        const pad = { top: 26, right: 14, bottom: 34, left: 50 };
+        const g = drawAxes(a.ctx, pad, a.width, a.height, {
+          title: 'x₀ = 1/3: float64 vs exact', xMin: 0, xMax: 80, yMin: -17.5, yMax: 0.5,
+          xTicks: [0, 20, 40, 60, 80], yTicks: [-16, -12, -8, -4, 0],
+          yFmt: pow10, xLabel: 'n', yLabel: 'error'
+        });
+        const SCALE = 2 ** 54;                         // every iterate is an exact multiple of 2^-54
+        const DEN = 3 * SCALE;
+        let xf = 1 / 3;
+        const logErr = [];
+        for (let n = 0; n <= 80; n++) {
+          const M = BigInt(xf * SCALE);
+          const p = (n % 2 === 0) ? 1n : 2n;           // exact orbit: 1/3, 2/3, 1/3, ...
+          let num = 3n * M - p * BigInt(SCALE);
+          if (num < 0n) num = -num;
+          logErr.push(Math.log10(Number(num) / DEN));
+          xf = (2 * xf) % 1;
+        }
+        const eps0 = 2 ** -54 / 3;
+        g.clip();
+        a.ctx.strokeStyle = PAL.accent; a.ctx.lineWidth = 1.4;
+        a.ctx.beginPath();
+        logErr.forEach((v, n) => { n ? a.ctx.lineTo(g.toX(n), g.toY(v)) : a.ctx.moveTo(g.toX(n), g.toY(v)); });
+        a.ctx.stroke();
+        a.ctx.fillStyle = PAL.accent;
+        logErr.forEach((v, n) => a.ctx.fillRect(g.toX(n) - 1.7, g.toY(v) - 1.7, 3.4, 3.4));
+        dashedLine(a.ctx, g.toX(-2), g.toY(Math.log10(eps0 * 2 ** -2)), g.toX(56), g.toY(Math.log10(eps0 * 2 ** 56)), PAL.ink, [5, 4], 1.3);
+        g.unclip();
+      }
+
+      const kCounts = {}, uCounts = {};
+      let tentOk = true, collapsed199 = 0;
+      const rngK = mulberry32(1);
+      for (let i = 0; i < 500; i++) {
+        const k = (rngK() >>> 11) * 4294967296 + rngK();   // 53 random bits
+        const x0 = k / 2 ** 53;
+        let y = x0, sD = 0;
+        while (y !== 0 && sD < 400) { y = (2 * y) % 1; sD++; }
+        kCounts[sD] = (kCounts[sD] || 0) + 1;
+        let z = x0, sT = 0;
+        while (z !== 0 && sT < 400) { z = tent2(z); sT++; }
+        if (sT !== sD + 1) tentOk = false;
+        let w = x0;
+        for (let j = 0; j < 300; j++) { w = tentMu(w, 1.99); if (w === 0) { collapsed199++; break; } }
+      }
+      const rngU = mulberry32(2);
+      let late = 0;
+      for (let i = 0; i < 500; i++) {
+        const u = (BigInt(rngU()) << 32n) | BigInt(rngU());   // 64 random bits
+        let y = Number(u) / 18446744073709551615, sD = 0;
+        while (y !== 0 && sD < 400) { y = (2 * y) % 1; sD++; }
+        uCounts[sD] = (uCounts[sD] || 0) + 1;
+        if (sD > 53) late++;
+      }
+      const setText = (id, t) => { const el = document.getElementById(id); if (el) el.textContent = t; };
+      setText('stat-peak', String(kCounts[53] || 0));
+      setText('stat-late', Math.round(late / 5) + '%');
+      setText('stat-tent', tentOk
+        ? (collapsed199 === 0
+            ? 'the tent map collapses exactly one step after the doubling map for every start, while at μ = 1.99 none reaches 0 in 300 steps'
+            : 'the tent map collapses exactly one step after the doubling map for every start')
+        : 'the tent map collapses one step after the doubling map for most starts');
+
+      const b = setupCanvas('canvas-collapse-hist');
+      if (b) {
+        const ctx = b.ctx;
+        const pad = { top: 26, right: 14, bottom: 34, left: 44 };
+        const g = drawAxes(ctx, pad, b.width, b.height, {
+          title: 'Doubling map: first exact 0', xMin: 38.5, xMax: 62.5, yMin: 0, yMax: 280,
+          xTicks: [40, 45, 50, 55, 60], yTicks: [0, 50, 100, 150, 200, 250],
+          xLabel: 'step of first exact 0', yLabel: 'starts'
+        });
+        dashedLine(ctx, g.toX(53.5), g.toY(280), g.toX(53.5), g.toY(0), PAL.faint, [2, 3]);
+        for (let st = 39; st <= 62; st++) {
+          const kc = kCounts[st] || 0, uc = uCounts[st] || 0;
+          if (kc) {
+            ctx.fillStyle = PAL.accent;
+            ctx.fillRect(g.toX(st - 0.42), g.toY(kc), g.toX(st - 0.02) - g.toX(st - 0.42), g.toY(0) - g.toY(kc));
+          }
+          if (uc) {
+            const x0 = g.toX(st + 0.02), x1 = g.toX(st + 0.42);
+            ctx.fillStyle = PAL.secondaryFill;
+            ctx.fillRect(x0, g.toY(uc), x1 - x0, g.toY(0) - g.toY(uc));
+            ctx.strokeStyle = PAL.secondary; ctx.lineWidth = 1;
+            ctx.strokeRect(x0 + 0.5, g.toY(uc) + 0.5, Math.max(x1 - x0 - 1, 1), g.toY(0) - g.toY(uc) - 0.5);
+          }
+        }
+        ctx.font = font(10.5); ctx.textAlign = 'left';
+        ctx.fillStyle = PAL.accent; ctx.fillRect(pad.left + 10, pad.top + 9, 8, 8);
+        ctx.fillStyle = PAL.ink; ctx.fillText('k/2⁵³ starts', pad.left + 23, pad.top + 17);
+        ctx.fillStyle = PAL.secondaryFill; ctx.fillRect(pad.left + 10, pad.top + 25, 8, 8);
+        ctx.strokeStyle = PAL.secondary; ctx.strokeRect(pad.left + 10.5, pad.top + 25.5, 7, 7);
+        ctx.fillStyle = PAL.ink; ctx.fillText('64-bit starts', pad.left + 23, pad.top + 33);
+      }
+    }
+
+    // ── Figure 4 ──
+    function renderFig4() {
+      const s = setupCanvas('canvas-tent-199');
+      if (!s) return;
+      const pad = { top: 26, right: 16, bottom: 34, left: 44 };
+      const g = drawAxes(s.ctx, pad, s.width, s.height, {
+        title: 'Tent map, μ = 1.99 (no collapse)', xMin: 0, xMax: 100, yMin: -0.04, yMax: 1.05,
+        xTicks: [0, 20, 40, 60, 80, 100], yTicks: [0, 0.2, 0.4, 0.6, 0.8, 1],
+        yFmt: v => v.toFixed(1), xLabel: 'n', yLabel: 'xₙ'
+      });
+      let x = X0_SEED1;
+      const pts = [x];
+      for (let n = 0; n < 100; n++) { x = tentMu(x, 1.99); pts.push(x); }
+      series(s.ctx, g, pts, PAL.accent, 2);
+    }
+
+    // ── Figure 5 (interactive cobweb) ──
+    const COB = { r: 3.5, x0: 0.456 };
+    function classifyLogistic(r) {
+      let x = COB.x0;
+      for (let i = 0; i < 4000; i++) x = logistic(x, r);
+      const orb = [];
+      for (let i = 0; i < 96; i++) { orb.push(x); x = logistic(x, r); }
+      for (let p = 1; p <= 32; p++) {
+        let ok = true;
+        for (let k = 0; k < 64 && ok; k++) if (Math.abs(orb[k + p] - orb[k]) > 1e-7) ok = false;
+        if (ok) return p === 1 ? 'fixed point' : `period ${p}`;
+      }
+      let sum = 0;
+      for (let i = 0; i < 4000; i++) { sum += Math.log(Math.max(Math.abs(r * (1 - 2 * x)), 1e-300)); x = logistic(x, r); }
+      const lam = sum / 4000;
+      return lam > 0.01 ? `chaotic, λ ≈ ${lam.toFixed(2)}` : 'settling slowly (near a bifurcation)';
+    }
+
+    function renderCobweb() {
+      const r = COB.r;
+      const readout = document.getElementById('r-readout');
+      if (readout) readout.textContent = `r = ${r.toFixed(3)} · ${classifyLogistic(r)}`;
+
+      const a = setupCanvas('canvas-cobweb');
+      if (a) {
+        const ctx = a.ctx;
+        const pad = { top: 26, right: 14, bottom: 34, left: 40 };
+        const g = drawAxes(ctx, pad, a.width, a.height, {
+          title: 'Cobweb', xMin: 0, xMax: 1, yMin: 0, yMax: 1,
+          xTicks: [0, 0.2, 0.4, 0.6, 0.8, 1], yTicks: [0, 0.2, 0.4, 0.6, 0.8, 1],
+          xFmt: v => v.toFixed(1), yFmt: v => v.toFixed(1), xLabel: 'xₙ', yLabel: 'xₙ₊₁'
+        });
+        g.clip();
+        dashedLine(ctx, g.toX(0), g.toY(0), g.toX(1), g.toY(1), PAL.faint, [3, 3]);
+        ctx.strokeStyle = PAL.ink; ctx.lineWidth = 1.5;
+        ctx.beginPath();
+        for (let i = 0; i <= 200; i++) { const x = i / 200; i ? ctx.lineTo(g.toX(x), g.toY(logistic(x, r))) : ctx.moveTo(g.toX(x), g.toY(logistic(x, r))); }
+        ctx.stroke();
+        // early steps lighter, later steps darker
+        let x = COB.x0;
+        const STEPS = 150;
+        for (let n = 0; n < STEPS; n++) {
+          const y = logistic(x, r);
+          ctx.strokeStyle = n < 20 ? 'rgba(139, 26, 26, 0.35)' : PAL.accent;
+          ctx.lineWidth = n < 20 ? 1 : 1.1;
+          ctx.beginPath();
+          ctx.moveTo(g.toX(x), g.toY(n === 0 ? 0 : x));
+          ctx.lineTo(g.toX(x), g.toY(y));
+          ctx.lineTo(g.toX(y), g.toY(y));
+          ctx.stroke();
+          x = y;
+        }
+        ctx.fillStyle = PAL.accent;
+        ctx.beginPath(); ctx.arc(g.toX(COB.x0), g.toY(0), 3, 0, Math.PI * 2); ctx.fill();
+        g.unclip();
+      }
+
+      const b = setupCanvas('canvas-cobweb-ts');
+      if (b) {
+        const pad = { top: 26, right: 14, bottom: 34, left: 40 };
+        const g = drawAxes(b.ctx, pad, b.width, b.height, {
+          title: 'First 60 iterates', xMin: 0, xMax: 60, yMin: 0, yMax: 1,
+          xTicks: [0, 20, 40, 60], yTicks: [0, 0.2, 0.4, 0.6, 0.8, 1],
+          yFmt: v => v.toFixed(1), xLabel: 'n', yLabel: 'xₙ'
+        });
+        let x = COB.x0;
+        const pts = [x];
+        for (let n = 0; n < 60; n++) { x = logistic(x, r); pts.push(x); }
+        series(b.ctx, g, pts, PAL.accent, 1.9);
+      }
+    }
+
+    // ── Figure 6 ──
+    function renderFig6() {
+      const R_MIN = 2.5, R_MAX = 4.0;
+      const rTicks = [2.6, 2.8, 3.0, 3.2, 3.4, 3.6, 3.8, 4.0];
+      const R_INF = 3.5699456;
+
+      const a = setupCanvas('canvas-logistic-bif');
+      if (a) {
+        const ctx = a.ctx;
+        const pad = { top: 26, right: 16, bottom: 34, left: 44 };
+        const g = drawAxes(ctx, pad, a.width, a.height, {
+          title: 'Bifurcation diagram', xMin: R_MIN, xMax: R_MAX, yMin: 0, yMax: 1,
+          xTicks: rTicks, yTicks: [0, 0.2, 0.4, 0.6, 0.8, 1],
+          xFmt: v => v.toFixed(1), yFmt: v => v.toFixed(1), xLabel: 'r', yLabel: 'x'
+        });
+        g.clip();
+        ctx.fillStyle = PAL.dot;
+        bifurcationColumns(ctx, g, R_MIN, R_MAX, Math.floor(g.plotW * 1.5), logistic, 0.3141, 1000, 150);
+        g.unclip();
+        [[R_INF, 'r∞'], [R_C, '1+√8']].forEach(([rv, lbl]) => {
+          dashedLine(ctx, g.toX(rv), g.toY(1), g.toX(rv), g.toY(0), PAL.accent, [3, 3]);
+          ctx.fillStyle = PAL.accent; ctx.font = font(10.5, 'italic'); ctx.textAlign = 'center';
+          ctx.fillText(lbl, g.toX(rv), pad.top - 4);
+        });
+      }
+
+      const b = setupCanvas('canvas-logistic-lyap');
+      if (b) {
+        const ctx = b.ctx;
+        const pad = { top: 22, right: 16, bottom: 34, left: 44 };
+        const g = drawAxes(ctx, pad, b.width, b.height, {
+          title: 'Lyapunov exponent λ(r)', xMin: R_MIN, xMax: R_MAX, yMin: -2, yMax: 1,
+          xTicks: rTicks, yTicks: [-2, -1, 0, 1],
+          xFmt: v => v.toFixed(1), xLabel: 'r', yLabel: 'λ'
+        });
+        ctx.strokeStyle = PAL.ink; ctx.lineWidth = 0.9;
+        ctx.beginPath(); ctx.moveTo(g.toX(R_MIN), g.toY(0)); ctx.lineTo(g.toX(R_MAX), g.toY(0)); ctx.stroke();
+        g.clip();
+        ctx.strokeStyle = PAL.accent; ctx.lineWidth = 1.2;
+        ctx.beginPath();
+        const steps = Math.floor(g.plotW);
+        for (let i = 0; i <= steps; i++) {
+          const r = R_MIN + (i / steps) * (R_MAX - R_MIN);
+          let x = 0.3141;
+          for (let t = 0; t < 500; t++) x = logistic(x, r);
+          let sum = 0;
+          const N = 2000;
+          for (let k = 0; k < N; k++) {
+            sum += Math.log(Math.max(Math.abs(r * (1 - 2 * x)), 1e-300));
+            x = logistic(x, r);
+          }
+          const lam = Math.max(sum / N, -5);
+          i ? ctx.lineTo(g.toX(r), g.toY(lam)) : ctx.moveTo(g.toX(r), g.toY(lam));
+        }
+        ctx.stroke();
+        g.unclip();
+      }
+    }
+
+    // ── Figure 7: intermittency ──
+    function renderFig7() {
+      const s = setupCanvas('canvas-intermittency');
+      if (!s) return;
+      const ctx = s.ctx;
+      const pad = { top: 26, right: 16, bottom: 34, left: 44 };
+      const N = 300;
+      const g = drawAxes(ctx, pad, s.width, s.height, {
+        title: 'Logistic map at r = rc − 0.001 (just below the period-3 window)', xMin: 0, xMax: N, yMin: 0, yMax: 1.02,
+        xTicks: [0, 50, 100, 150, 200, 250, 300], yTicks: [0, 0.2, 0.4, 0.6, 0.8, 1],
+        yFmt: v => v.toFixed(1), xLabel: 'n', yLabel: 'xₙ'
+      });
+      // the 3-cycle just inside the window, as a guide
+      let c = 0.5;
+      for (let i = 0; i < 6000; i++) c = logistic(c, R_C + 1e-4);
+      for (let k = 0; k < 3; k++) { dashedLine(ctx, g.toX(0), g.toY(c), g.toX(N), g.toY(c), 'rgba(28,28,28,0.3)', [3, 4]); c = logistic(c, R_C + 1e-4); }
+      const r = R_C - 1e-3;
+      let x = 0.4;
+      for (let i = 0; i < 200; i++) x = logistic(x, r);
+      const pts = [x];
+      for (let n = 0; n < N; n++) { x = logistic(x, r); pts.push(x); }
+      ctx.strokeStyle = 'rgba(139, 26, 26, 0.45)'; ctx.lineWidth = 0.8;
+      ctx.beginPath();
+      pts.forEach((v, i) => { i ? ctx.lineTo(g.toX(i), g.toY(v)) : ctx.moveTo(g.toX(i), g.toY(v)); });
+      ctx.stroke();
+      ctx.fillStyle = PAL.accent;
+      pts.forEach((v, i) => { ctx.beginPath(); ctx.arc(g.toX(i), g.toY(v), 1.6, 0, Math.PI * 2); ctx.fill(); });
+    }
+
+    // ── Figure 8: sine map + invariant density ──
+    function renderFig8() {
+      const a = setupCanvas('canvas-sine-bif');
+      if (a) {
+        const ctx = a.ctx;
+        const pad = { top: 26, right: 14, bottom: 34, left: 40 };
+        const g = drawAxes(ctx, pad, a.width, a.height, {
+          title: 'Sine map, r sin(πx)', xMin: 0.6, xMax: 1, yMin: 0, yMax: 1,
+          xTicks: [0.6, 0.7, 0.8, 0.9, 1], yTicks: [0, 0.2, 0.4, 0.6, 0.8, 1],
+          xFmt: v => v.toFixed(1), yFmt: v => v.toFixed(1), xLabel: 'r', yLabel: 'x'
+        });
+        g.clip();
+        ctx.fillStyle = PAL.dot;
+        bifurcationColumns(ctx, g, 0.6, 1, Math.floor(g.plotW * 1.5), (x, r) => r * Math.sin(Math.PI * x), 0.3141, 1000, 120);
+        g.unclip();
+      }
+      const b = setupCanvas('canvas-density');
+      if (b) {
+        const ctx = b.ctx;
+        const pad = { top: 26, right: 14, bottom: 34, left: 40 };
+        const g = drawAxes(ctx, pad, b.width, b.height, {
+          title: 'Invariant density at r = 4', xMin: 0, xMax: 1, yMin: 0, yMax: 4,
+          xTicks: [0, 0.2, 0.4, 0.6, 0.8, 1], yTicks: [0, 1, 2, 3, 4],
+          xFmt: v => v.toFixed(1), xLabel: 'x', yLabel: 'density'
+        });
+        const BINS = 60, N = 1000000, counts = new Array(BINS).fill(0);
+        let x = 0.3141;
+        for (let i = 0; i < 1000; i++) x = logistic(x, 4);
+        for (let i = 0; i < N; i++) { x = logistic(x, 4); counts[Math.min(BINS - 1, Math.floor(x * BINS))]++; }
+        g.clip();
+        ctx.fillStyle = 'rgba(139, 26, 26, 0.28)';
+        ctx.strokeStyle = PAL.accent; ctx.lineWidth = 1;
+        counts.forEach((cnt, i) => {
+          const d = cnt / N * BINS;
+          const x0 = g.toX(i / BINS), x1 = g.toX((i + 1) / BINS);
+          ctx.fillRect(x0, g.toY(d), x1 - x0, g.toY(0) - g.toY(d));
+          ctx.strokeRect(x0 + 0.5, g.toY(d) + 0.5, x1 - x0 - 1, g.toY(0) - g.toY(d));
+        });
+        ctx.strokeStyle = PAL.ink; ctx.lineWidth = 1.6;
+        ctx.beginPath();
+        for (let i = 1; i < 400; i++) {
+          const xx = i / 400, d = 1 / (Math.PI * Math.sqrt(xx * (1 - xx)));
+          i > 1 ? ctx.lineTo(g.toX(xx), g.toY(d)) : ctx.moveTo(g.toX(xx), g.toY(d));
+        }
+        ctx.stroke();
+        g.unclip();
+      }
+    }
+
+    // ── Figure 9: subcritical pitchfork with a real parameter sweep ──
+    function renderFig9() {
+      const s = setupCanvas('canvas-hysteresis');
+      if (!s) return;
+      const ctx = s.ctx;
+      const pad = { top: 26, right: 16, bottom: 34, left: 44 };
+      const g = drawAxes(ctx, pad, s.width, s.height, {
+        title: 'Subcritical pitchfork, ẋ = rx + x³ − x⁵', xMin: -0.6, xMax: 0.5, yMin: -1.45, yMax: 1.45,
+        xTicks: [-0.6, -0.4, -0.2, 0, 0.2, 0.4], yTicks: [-1, -0.5, 0, 0.5, 1],
+        xFmt: v => v.toFixed(1), yFmt: v => v.toFixed(1), xLabel: 'r', yLabel: 'x*'
+      });
+      dashedLine(ctx, g.toX(-0.25), g.toY(1.45), g.toX(-0.25), g.toY(-1.45), PAL.faint, [2, 3]);
+
+      const branch = (r0, r1, fn, dashed) => {
+        ctx.save();
+        if (dashed) ctx.setLineDash([4, 4]);
+        ctx.strokeStyle = dashed ? PAL.muted : PAL.ink;
+        ctx.lineWidth = 1.5;
+        ctx.beginPath();
+        for (let i = 0; i <= 200; i++) {
+          const r = r0 + (i / 200) * (r1 - r0);
+          const px = g.toX(r), py = g.toY(fn(r));
+          i ? ctx.lineTo(px, py) : ctx.moveTo(px, py);
+        }
+        ctx.stroke();
+        ctx.restore();
+      };
+      const outer = r => Math.sqrt((1 + Math.sqrt(Math.max(0, 1 + 4 * r))) / 2);
+      const inner = r => Math.sqrt(Math.max(0, (1 - Math.sqrt(Math.max(0, 1 + 4 * r))) / 2));
+      branch(-0.6, 0, () => 0, false);
+      branch(0, 0.5, () => 0, true);
+      [1, -1].forEach(sg => {
+        branch(-0.25, 0.5, r => sg * outer(r), false);
+        branch(-0.25, 0, r => sg * inner(r), true);
+      });
+
+      const f = (x, r) => r * x + x * x * x - x * x * x * x * x;
+      const relax = (x, r) => {
+        const dt = 0.05;
+        for (let i = 0; i < 4000; i++) {
+          const k1 = f(x, r), k2 = f(x + 0.5 * dt * k1, r), k3 = f(x + 0.5 * dt * k2, r), k4 = f(x + dt * k3, r);
+          x += (dt / 6) * (k1 + 2 * k2 + 2 * k3 + k4);
+        }
+        return x;
+      };
+      const R = Array.from({ length: 120 }, (_, k) => -0.5 + k / 119);
+      const up = [], down = [];
+      let x = 0;
+      R.forEach(r => { x = relax(x + 1e-4, r); up.push([r, x]); });
+      R.slice().reverse().forEach(r => { x = relax(x + 1e-4, r); down.push([r, x]); });
+
+      ctx.fillStyle = PAL.accent;
+      down.forEach(([r, v]) => ctx.fillRect(g.toX(r) - 2.6, g.toY(v) - 2.6, 5.2, 5.2));
+      ctx.fillStyle = PAL.secondary;
+      up.forEach(([r, v]) => { ctx.beginPath(); ctx.arc(g.toX(r), g.toY(v), 1.9, 0, Math.PI * 2); ctx.fill(); });
+
+      ctx.font = font(10.5); ctx.textAlign = 'left';
+      ctx.fillStyle = PAL.secondary;
+      ctx.beginPath(); ctx.arc(pad.left + 14, pad.top + 14, 3, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = PAL.ink; ctx.fillText('r increasing', pad.left + 22, pad.top + 17.5);
+      ctx.fillStyle = PAL.accent; ctx.fillRect(pad.left + 11, pad.top + 27, 6, 6);
+      ctx.fillStyle = PAL.ink; ctx.fillText('r decreasing', pad.left + 22, pad.top + 33.5);
+    }
+
+    // ── Lorenz helpers ──
+    function lorenzRK4(start, steps, dt, onStep) {
+      const sigma = 10, beta = 8 / 3, rho = 28;
+      let [x, y, z] = start;
+      const F = (px, py, pz) => [sigma * (py - px), px * (rho - pz) - py, px * py - beta * pz];
+      for (let i = 0; i < steps; i++) {
+        const k1 = F(x, y, z);
+        const k2 = F(x + 0.5 * dt * k1[0], y + 0.5 * dt * k1[1], z + 0.5 * dt * k1[2]);
+        const k3 = F(x + 0.5 * dt * k2[0], y + 0.5 * dt * k2[1], z + 0.5 * dt * k2[2]);
+        const k4 = F(x + dt * k3[0], y + dt * k3[1], z + dt * k3[2]);
+        x += (dt / 6) * (k1[0] + 2 * k2[0] + 2 * k3[0] + k4[0]);
+        y += (dt / 6) * (k1[1] + 2 * k2[1] + 2 * k3[1] + k4[1]);
+        z += (dt / 6) * (k1[2] + 2 * k2[2] + 2 * k3[2] + k4[2]);
+        if (onStep) onStep(i, x, y, z);
+      }
+      return [x, y, z];
+    }
+
+    // ── Figure 10: Lorenz ──
+    const LORENZ_DEFAULT = { yaw: -0.75, pitch: 0.3 };
+    const LORENZ_VIEW = Object.assign({}, LORENZ_DEFAULT);
+    let lorenzPts = null, lorenzMax = null;
+
+    function computeLorenz() {
+      if (lorenzPts) return;
+      lorenzPts = [];
+      lorenzRK4([1, 1, 1], 12000, 0.006, (i, x, y, z) => { if (i > 1500 && i % 2 === 0) lorenzPts.push([x, y, z]); });
+      lorenzMax = [];
+      let z2 = null, z1 = null;
+      lorenzRK4([1, 1, 1], 200000, 0.005, (i, x, y, z) => {
+        if (i > 2000 && z2 !== null && z1 > z2 && z1 > z) {
+          const d2 = z2 - 2 * z1 + z;
+          lorenzMax.push(d2 !== 0 ? z1 - (z2 - z) * (z2 - z) / (8 * d2) : z1);
+        }
+        z2 = z1; z1 = z;
+      });
+    }
+
+    function renderLorenz3D() {
+      computeLorenz();
+      const s = setupCanvas('canvas-lorenz-3d');
+      if (!s) return;
+      const ctx = s.ctx, w = s.width, h = s.height;
+      ctx.fillStyle = PAL.bg; ctx.fillRect(0, 0, w, h);
+      ctx.fillStyle = PAL.ink; ctx.font = font(12, '600'); ctx.textAlign = 'center';
+      ctx.fillText('Lorenz attractor', w / 2, 16);
+      const fx = 8, fy = 24, fw = w - 16, fh = h - 32;
+      ctx.strokeStyle = PAL.ink; ctx.lineWidth = 1; ctx.strokeRect(fx, fy, fw, fh);
+      ctx.save();
+      ctx.beginPath(); ctx.rect(fx, fy, fw, fh); ctx.clip();
+      const cY = Math.cos(LORENZ_VIEW.yaw), sY = Math.sin(LORENZ_VIEW.yaw);
+      const cP = Math.cos(LORENZ_VIEW.pitch), sP = Math.sin(LORENZ_VIEW.pitch);
+      const scale = Math.min(fw / 58, fh / 60);
+      const cx = fx + fw / 2, cy = fy + fh / 2;
+      ctx.strokeStyle = PAL.accent; ctx.lineWidth = 0.9;
+      ctx.beginPath();
+      lorenzPts.forEach(([x, y, z], i) => {
+        const rx = x * cY - y * sY;
+        const ry = x * sY + y * cY;
+        const px = cx + rx * scale;
+        const py = cy - ((z - 25) * cP - ry * sP) * scale;
+        i ? ctx.lineTo(px, py) : ctx.moveTo(px, py);
+      });
+      ctx.stroke();
+      ctx.restore();
+    }
+
+    function renderLorenzMax() {
+      computeLorenz();
+      const s = setupCanvas('canvas-lorenz-max');
+      if (!s) return;
+      const pad = { top: 26, right: 14, bottom: 34, left: 44 };
+      const g = drawAxes(s.ctx, pad, s.width, s.height, {
+        title: 'Successive maxima of z(t)', xMin: 30, xMax: 48, yMin: 30, yMax: 48,
+        xTicks: [30, 35, 40, 45], yTicks: [30, 35, 40, 45], xLabel: 'zₙ', yLabel: 'zₙ₊₁'
+      });
+      dashedLine(s.ctx, g.toX(30), g.toY(30), g.toX(48), g.toY(48), PAL.faint, [3, 3]);
+      s.ctx.fillStyle = PAL.accent;
+      for (let i = 0; i < lorenzMax.length - 1; i++) {
+        s.ctx.beginPath();
+        s.ctx.arc(g.toX(lorenzMax[i]), g.toY(lorenzMax[i + 1]), 1.5, 0, Math.PI * 2);
+        s.ctx.fill();
+      }
+    }
+
+    function renderFig10() { renderLorenz3D(); renderLorenzMax(); }
+
+    // ── Figure 11: Rössler ──
+    function renderFig11() {
+      const s = setupCanvas('canvas-rossler-bif');
+      if (!s) return;
+      const ctx = s.ctx;
+      const pad = { top: 26, right: 16, bottom: 34, left: 44 };
+      const g = drawAxes(ctx, pad, s.width, s.height, {
+        title: 'Rössler flow (a = b = 0.2): local maxima of x(t)', xMin: 1, xMax: 8, yMin: 0, yMax: 17,
+        xTicks: [1, 2, 3, 4, 5, 6, 7, 8], yTicks: [0, 4, 8, 12, 16], xLabel: 'c', yLabel: 'maxima of x'
+      });
+      dashedLine(ctx, g.toX(5.7), g.toY(17), g.toX(5.7), g.toY(0), PAL.accent, [2, 3], 1.2);
+      g.clip();
+      ctx.fillStyle = PAL.dotStrong;
+      const a = 0.2, b = 0.2, dt = 0.04;
+      const cols = Math.min(420, Math.floor(g.plotW * 0.7));
+      for (let i = 0; i <= cols; i++) {
+        const c = 1 + (i / cols) * 7;
+        let x = 0.1, y = 0.1, z = 0.1, p2 = 0, p1 = 0;
+        const px = g.toX(c);
+        for (let st = 0; st < 7500; st++) {
+          const k1x = -y - z, k1y = x + a * y, k1z = b + z * (x - c);
+          const x2 = x + 0.5 * dt * k1x, y2 = y + 0.5 * dt * k1y, z2 = z + 0.5 * dt * k1z;
+          const k2x = -y2 - z2, k2y = x2 + a * y2, k2z = b + z2 * (x2 - c);
+          const x3 = x + 0.5 * dt * k2x, y3 = y + 0.5 * dt * k2y, z3 = z + 0.5 * dt * k2z;
+          const k3x = -y3 - z3, k3y = x3 + a * y3, k3z = b + z3 * (x3 - c);
+          const x4 = x + dt * k3x, y4 = y + dt * k3y, z4 = z + dt * k3z;
+          const k4x = -y4 - z4, k4y = x4 + a * y4, k4z = b + z4 * (x4 - c);
+          x += (dt / 6) * (k1x + 2 * k2x + 2 * k3x + k4x);
+          y += (dt / 6) * (k1y + 2 * k2y + 2 * k3y + k4y);
+          z += (dt / 6) * (k1z + 2 * k2z + 2 * k3z + k4z);
+          if (st > 2500 && p1 > p2 && p1 > x && p1 > 1) ctx.fillRect(px, g.toY(p1), 1.2, 1.2);
+          p2 = p1; p1 = x;
+        }
+      }
+      g.unclip();
+    }
+
+    // ── Figure 12: Hénon + zoom ──
+    const HENON_BOX = { x0: 0.55, x1: 0.80, y0: 0.150, y1: 0.208 };
+    function renderFig12() {
+      const a = setupCanvas('canvas-henon');
+      if (a) {
+        const pad = { top: 26, right: 14, bottom: 34, left: 44 };
+        const g = drawAxes(a.ctx, pad, a.width, a.height, {
+          title: 'Hénon map, a = 1.4, b = 0.3', xMin: -1.4, xMax: 1.4, yMin: -0.45, yMax: 0.45,
+          xTicks: [-1, -0.5, 0, 0.5, 1], yTicks: [-0.4, -0.2, 0, 0.2, 0.4],
+          xFmt: v => v.toFixed(1), yFmt: v => v.toFixed(1), xLabel: 'xₙ', yLabel: 'yₙ'
+        });
+        let x = 0.1, y = 0.1;
+        a.ctx.fillStyle = PAL.dotStrong;
+        for (let i = 0; i < 20000; i++) {
+          const xn = 1 - 1.4 * x * x + y;
+          y = 0.3 * x; x = xn;
+          if (i > 200) a.ctx.fillRect(g.toX(x), g.toY(y), 0.9, 0.9);
+        }
+        a.ctx.strokeStyle = PAL.accent; a.ctx.lineWidth = 1.3;
+        a.ctx.strokeRect(g.toX(HENON_BOX.x0), g.toY(HENON_BOX.y1), g.toX(HENON_BOX.x1) - g.toX(HENON_BOX.x0), g.toY(HENON_BOX.y0) - g.toY(HENON_BOX.y1));
+      }
+      const b = setupCanvas('canvas-henon-zoom');
+      if (b) {
+        const B = HENON_BOX;
+        const pad = { top: 26, right: 14, bottom: 34, left: 48 };
+        const g = drawAxes(b.ctx, pad, b.width, b.height, {
+          title: 'Zoom into the box', xMin: B.x0, xMax: B.x1, yMin: B.y0, yMax: B.y1,
+          xTicks: [0.6, 0.65, 0.7, 0.75, 0.8], yTicks: [0.16, 0.18, 0.2],
+          xFmt: v => v.toFixed(2), yFmt: v => v.toFixed(2), xLabel: 'xₙ', yLabel: 'yₙ'
+        });
+        g.clip();
+        b.ctx.fillStyle = PAL.dotStrong;
+        let x = 0.1, y = 0.1;
+        for (let i = 0; i < 1500000; i++) {
+          const xn = 1 - 1.4 * x * x + y;
+          y = 0.3 * x; x = xn;
+          if (i > 200 && x > B.x0 && x < B.x1 && y > B.y0 && y < B.y1) b.ctx.fillRect(g.toX(x), g.toY(y), 0.9, 0.9);
+        }
+        g.unclip();
+        b.ctx.strokeStyle = PAL.accent; b.ctx.lineWidth = 1.3;
+        b.ctx.strokeRect(pad.left, pad.top, g.plotW, g.plotH);
+      }
+    }
+
+    // ── Figure 13: cat map ──
+    function renderFig13() {
+      const canvas = document.getElementById('canvas-cat');
+      if (!canvas) return;
+      const N = 101;
+      const width = Math.max(canvas.clientWidth, 200);
+      const cols = width < 520 ? 3 : 6, rows = 6 / cols;
+      const gap = 10, labelH = 18;
+      const cell = Math.floor((width - gap * (cols - 1)) / cols);
+      canvas.dataset.h = String(rows * (cell + labelH) + (rows - 1) * 6);
+      const s = setupCanvas('canvas-cat');
+      const ctx = s.ctx;
+      ctx.fillStyle = PAL.bg; ctx.fillRect(0, 0, s.width, s.height);
+
+      // pattern: a ring and a cross
+      let img = new Uint8Array(N * N);
+      for (let yy = 0; yy < N; yy++) for (let xx = 0; xx < N; xx++) {
+        const dx = xx - 50, dy = yy - 50, rr = Math.hypot(dx, dy);
+        if (Math.abs(rr - 34) < 3.5 || ((Math.abs(dx) <= 2 || Math.abs(dy) <= 2) && rr < 24)) img[yy * N + xx] = 1;
+      }
+      const original = img.slice();
+      const step = src => {
+        const out = new Uint8Array(N * N);
+        for (let yy = 0; yy < N; yy++) for (let xx = 0; xx < N; xx++) {
+          out[((xx + yy) % N) * N + ((2 * xx + yy) % N)] = src[yy * N + xx];
+        }
+        return out;
+      };
+      const show = [0, 1, 2, 5, 12, 25];
+      const off = document.createElement('canvas');
+      off.width = N; off.height = N;
+      const octx = off.getContext('2d');
+      let n = 0;
+      show.forEach((target, idx) => {
+        while (n < target) { img = step(img); n++; }
+        const id = octx.createImageData(N, N);
+        for (let i = 0; i < N * N; i++) {
+          const v = img[i] ? 28 : 255;
+          id.data[4 * i] = img[i] ? 139 : 255; id.data[4 * i + 1] = img[i] ? 26 : 255; id.data[4 * i + 2] = img[i] ? 26 : 255; id.data[4 * i + 3] = 255;
+          if (!img[i]) { id.data[4 * i] = v; id.data[4 * i + 1] = v; id.data[4 * i + 2] = v; }
+        }
+        octx.putImageData(id, 0, 0);
+        const cx = (idx % cols) * (cell + gap), cy = Math.floor(idx / cols) * (cell + labelH + 6);
+        ctx.imageSmoothingEnabled = false;
+        ctx.drawImage(off, cx, cy, cell, cell);
+        ctx.strokeStyle = PAL.edge || '#e0e0e0'; ctx.lineWidth = 1;
+        ctx.strokeStyle = '#dcdcdc'; ctx.strokeRect(cx + 0.5, cy + 0.5, cell - 1, cell - 1);
+        const back = target > 0 && img.every((v, i) => v === original[i]);
+        ctx.fillStyle = back ? PAL.accent : PAL.muted;
+        ctx.font = font(11, back ? '600' : 'italic'); ctx.textAlign = 'center';
+        ctx.fillText(back ? `n = ${target}: back` : `n = ${target}`, cx + cell / 2, cy + cell + 13);
+      });
+    }
+
+    // ── Figure 14: standard map (interactive) ──
+    const STD = { K: 0.97 };
+    function renderStandard() {
+      const readout = document.getElementById('k-readout');
+      if (readout) readout.textContent = `K = ${STD.K.toFixed(2)}`;
+      const s = setupCanvas('canvas-standard');
+      if (!s) return;
+      const ctx = s.ctx;
+      const TWO_PI = 2 * Math.PI;
+      // square plot, centered
+      const side = Math.min(s.width - 70, s.height - 60);
+      const left = (s.width - side) / 2 + 10;
+      const pad = { top: 26, bottom: s.height - 26 - side, left: left, right: s.width - left - side };
+      const g = drawAxes(ctx, pad, s.width, s.height, {
+        title: `Standard map, K = ${STD.K.toFixed(2)}`, xMin: 0, xMax: TWO_PI, yMin: 0, yMax: TWO_PI,
+        xTicks: [0, Math.PI, TWO_PI], yTicks: [0, Math.PI, TWO_PI],
+        xFmt: v => (v === 0 ? '0' : v < 4 ? 'π' : '2π'), yFmt: v => (v === 0 ? '0' : v < 4 ? 'π' : '2π'),
+        xLabel: 'θ', yLabel: 'p', yLabelX: left - 28
+      });
+      g.clip();
+      const K = STD.K;
+      const G = 16;
+      for (let i = 0; i < G; i++) {
+        for (let j = 0; j < G; j++) {
+          let th = (i + 0.5) / G * TWO_PI, p = (j + 0.5) / G * TWO_PI;
+          ctx.fillStyle = ((i + j) % 2) ? 'rgba(139, 26, 26, 0.55)' : 'rgba(28, 28, 28, 0.5)';
+          for (let n = 0; n < 400; n++) {
+            p = p + K * Math.sin(th);
+            p -= TWO_PI * Math.floor(p / TWO_PI);
+            th = th + p;
+            th -= TWO_PI * Math.floor(th / TWO_PI);
+            ctx.fillRect(g.toX(th), g.toY(p), 1, 1);
+          }
+        }
+      }
+      g.unclip();
+    }
+
+    // ── Figure 15: synchronization ──
+    function renderFig15() {
+      const a = setupCanvas('canvas-sync');
+      if (a) {
+        const ctx = a.ctx;
+        const pad = { top: 26, right: 14, bottom: 34, left: 50 };
+        const g = drawAxes(ctx, pad, a.width, a.height, {
+          title: 'Coupled logistic maps, r = 4', xMin: 0, xMax: 1, yMin: -17.5, yMax: 0.5,
+          xTicks: [0, 0.2, 0.4, 0.6, 0.8, 1], yTicks: [-16, -12, -8, -4, 0],
+          xFmt: v => v.toFixed(1), yFmt: pow10, xLabel: 'ε', yLabel: '⟨|x − y|⟩'
+        });
+        [0.25, 0.75].forEach(e => dashedLine(ctx, g.toX(e), g.toY(0.5), g.toX(e), g.toY(-17.5), PAL.faint, [2, 3]));
+        ctx.fillStyle = PAL.accent;
+        for (let i = 0; i < 400; i++) {
+          const eps = i / 399;
+          let x = 0.231, y = 0.789;
+          for (let t = 0; t < 5000; t++) {
+            const fx = 4 * x * (1 - x), fy = 4 * y * (1 - y);
+            x = (1 - eps) * fx + eps * fy; y = (1 - eps) * fy + eps * fx;
+          }
+          let sum = 0;
+          for (let t = 0; t < 1000; t++) {
+            const fx = 4 * x * (1 - x), fy = 4 * y * (1 - y);
+            x = (1 - eps) * fx + eps * fy; y = (1 - eps) * fy + eps * fx;
+            sum += Math.abs(x - y);
+          }
+          const v = Math.max(sum / 1000, 1e-17);
+          ctx.beginPath(); ctx.arc(g.toX(eps), g.toY(Math.log10(v)), 1.6, 0, Math.PI * 2); ctx.fill();
+        }
+      }
+      const b = setupCanvas('canvas-sync-ts');
+      if (b) {
+        const ctx = b.ctx;
+        const pad = { top: 26, right: 14, bottom: 34, left: 50 };
+        const N = 100;
+        const g = drawAxes(ctx, pad, b.width, b.height, {
+          title: 'Separation over time', xMin: 0, xMax: N, yMin: -17.5, yMax: 0.5,
+          xTicks: [0, 20, 40, 60, 80, 100], yTicks: [-16, -12, -8, -4, 0],
+          yFmt: pow10, xLabel: 'n', yLabel: '|xₙ − yₙ|'
+        });
+        const EPS = [0.1, 0.8, 0.3, 0.5];
+        g.clip();
+        EPS.forEach((eps, k) => {
+          let x = 0.3, y = 0.30001;
+          const pts = [Math.log10(Math.abs(x - y))];
+          for (let n = 0; n < N; n++) {
+            const fx = 4 * x * (1 - x), fy = 4 * y * (1 - y);
+            x = (1 - eps) * fx + eps * fy; y = (1 - eps) * fy + eps * fx;
+            pts.push(Math.log10(Math.max(Math.abs(x - y), 1e-17)));
+          }
+          series(ctx, g, pts, SERIES4[k], 0);
+        });
+        g.unclip();
+        ctx.fillStyle = 'rgba(255,255,255,0.85)';
+        ctx.fillRect(g.toX(68), g.toY(-9.6), g.toX(99) - g.toX(68), g.toY(-16.6) - g.toY(-9.6));
+        legend(ctx, g.toX(70), g.toY(-10.6), EPS.map((e, k) => [SERIES4[k], `ε = ${e}`]));
+      }
+    }
+
+    // ── Figure 16: OGY + threshold control ──
+    function renderFig16() {
+      const a = setupCanvas('canvas-ogy');
+      if (a) {
+        const ctx = a.ctx;
+        const pad = { top: 26, right: 14, bottom: 34, left: 44 };
+        const N = 90, r0 = 3.9, ETA = 0.02, DR_MAX = 0.1, X0 = 0.2094;
+        const g = drawAxes(ctx, pad, a.width, a.height, {
+          title: 'OGY control, r₀ = 3.9, η = 0.02', xMin: 0, xMax: N, yMin: 0, yMax: 1.02,
+          xTicks: [0, 20, 40, 60, 80], yTicks: [0, 0.2, 0.4, 0.6, 0.8, 1],
+          yFmt: v => v.toFixed(1), xLabel: 'n', yLabel: 'xₙ'
+        });
+        const xs = 1 - 1 / r0;
+        const Fx = r0 * (1 - 2 * xs);          // ∂F/∂x at x*  (= 2 − r0)
+        const Fr = xs * (1 - xs);              // ∂F/∂r at x*
+        ctx.fillStyle = PAL.band;
+        ctx.fillRect(g.toX(0), g.toY(xs + ETA), g.plotW, g.toY(xs - ETA) - g.toY(xs + ETA));
+        dashedLine(ctx, g.toX(0), g.toY(xs), g.toX(N), g.toY(xs), PAL.ink, [3, 3]);
+        let x = X0;
+        const traj = [x];
+        for (let n = 0; n < 2000; n++) {
+          let dr = 0;
+          if (Math.abs(x - xs) < ETA) dr = Math.max(-DR_MAX, Math.min(DR_MAX, -(Fx / Fr) * (x - xs)));
+          x = (r0 + dr) * x * (1 - x);
+          traj.push(x);
+        }
+        let capture = 0;
+        for (let i = traj.length - 1; i >= 0; i--) { if (Math.abs(traj[i] - xs) >= 1e-8) { capture = i + 1; break; } }
+        if (capture <= N) {
+          dashedLine(ctx, g.toX(capture), g.toY(1.02), g.toX(capture), g.toY(0), PAL.muted, [4, 3]);
+          ctx.fillStyle = PAL.muted; ctx.font = font(10.5, 'italic'); ctx.textAlign = 'left';
+          ctx.fillText(`captured, n = ${capture}`, g.toX(capture) + 5, g.toY(0.08));
+        }
+        series(ctx, g, traj.slice(0, N + 1), PAL.accent, 1.9);
+      }
+      const b = setupCanvas('canvas-threshold');
+      if (b) {
+        const ctx = b.ctx;
+        const pad = { top: 26, right: 14, bottom: 34, left: 44 };
+        const g = drawAxes(ctx, pad, b.width, b.height, {
+          title: 'Threshold control, r = 4', xMin: 0, xMax: 1, yMin: 0, yMax: 1,
+          xTicks: [0, 0.2, 0.4, 0.6, 0.8, 1], yTicks: [0, 0.2, 0.4, 0.6, 0.8, 1],
+          xFmt: v => v.toFixed(1), yFmt: v => v.toFixed(1), xLabel: 'threshold C', yLabel: 'x'
+        });
+        g.clip();
+        ctx.fillStyle = PAL.dot;
+        bifurcationColumns(ctx, g, 0.005, 1, Math.floor(g.plotW * 1.5), (x, C) => Math.min(4 * x * (1 - x), C), 0.3, 1000, 120);
+        ctx.strokeStyle = PAL.accent; ctx.lineWidth = 2;
+        ctx.beginPath(); ctx.moveTo(g.toX(0), g.toY(0)); ctx.lineTo(g.toX(0.75), g.toY(0.75)); ctx.stroke();
+        g.unclip();
+        dashedLine(ctx, g.toX(0.75), g.toY(1), g.toX(0.75), g.toY(0), PAL.faint, [2, 3]);
+      }
+    }
+
+    // ── Figure 17: Mandelbrot ──
+    function renderFig17() {
+      const s = setupCanvas('canvas-mandelbrot');
+      if (!s) return;
+      const ctx = s.ctx, w = s.width, h = s.height, dpr = s.dpr;
+      ctx.fillStyle = PAL.bg; ctx.fillRect(0, 0, w, h);
+      const padL = 44, padR = 14, padT = 40, padB = 34, gap = 8;
+      const plotW = w - padL - padR;
+      const panelH = (h - padT - padB - gap) / 2;
+      const topY = padT, botY = padT + panelH + gap;
+      const cMin = -2.1, cMax = 0.4;
+      const toX = c => padL + ((c - cMin) / (cMax - cMin)) * plotW;
+
+      ctx.fillStyle = PAL.ink; ctx.font = font(12, '600'); ctx.textAlign = 'center';
+      ctx.fillText('Mandelbrot set vs logistic map', padL + plotW / 2, 14);
+
+      const imW = Math.round(plotW * dpr), imH = Math.round(panelH * dpr);
+      const imHalf = ((cMax - cMin) * panelH / plotW) / 2;
+      const img = ctx.createImageData(imW, imH);
+      const data = img.data;
+      const MAXIT = 120;
+      for (let py = 0; py < imH; py++) {
+        const ci = imHalf - ((py + 0.5) / imH) * 2 * imHalf;
+        for (let px = 0; px < imW; px++) {
+          const cr = cMin + ((px + 0.5) / imW) * (cMax - cMin);
+          let it = 0;
+          const q = (cr - 0.25) * (cr - 0.25) + ci * ci;
+          if (q * (q + (cr - 0.25)) <= 0.25 * ci * ci || (cr + 1) * (cr + 1) + ci * ci <= 0.0625) {
+            it = MAXIT;
+          } else {
+            let zr = 0, zi = 0;
+            while (zr * zr + zi * zi <= 4 && it < MAXIT) {
+              const t = zr * zr - zi * zi + cr;
+              zi = 2 * zr * zi + ci; zr = t; it++;
+            }
+          }
+          const k = (py * imW + px) * 4;
+          if (it === MAXIT) { data[k] = 28; data[k + 1] = 28; data[k + 2] = 28; }
+          else {
+            const t = Math.log(it + 1) / Math.log(MAXIT);
+            data[k] = Math.round(252 - t * 113);
+            data[k + 1] = Math.round(246 - t * 220);
+            data[k + 2] = Math.round(240 - t * 214);
+          }
+          data[k + 3] = 255;
+        }
+      }
+      ctx.putImageData(img, Math.round(padL * dpr), Math.round(topY * dpr));
+      ctx.strokeStyle = PAL.ink; ctx.lineWidth = 1;
+      ctx.strokeRect(padL, topY, plotW, panelH);
+
+      ctx.fillStyle = PAL.bg; ctx.fillRect(padL, botY, plotW, panelH);
+      ctx.strokeRect(padL, botY, plotW, panelH);
+      const zMax = 2.15;
+      const toZ = z => botY + panelH / 2 - (z / zMax) * (panelH / 2);
+      ctx.save();
+      ctx.beginPath(); ctx.rect(padL, botY, plotW, panelH); ctx.clip();
+      ctx.fillStyle = PAL.dotStrong;
+      const cols = Math.floor(plotW * 1.5);
+      for (let i = 0; i <= cols; i++) {
+        const r = 1 + (i / cols) * 3;
+        const c = r / 2 - (r * r) / 4;
+        let x = 0.3141;
+        for (let t = 0; t < 1000; t++) x = r * x * (1 - x);
+        const px = toX(c);
+        const n = r < 3 ? 2 : 90;
+        for (let k = 0; k < n; k++) { x = r * x * (1 - x); ctx.fillRect(px, toZ(r * (0.5 - x)), 1, 1); }
+      }
+      ctx.restore();
+
+      // landmark values from the table
+      const marks = [[0.25, 'r = 1'], [-0.75, '3'], [-1.25, '1+√6'], [-1.75, '1+√8'], [-2, '4']];
+      marks.forEach(([c, lbl]) => {
+        dashedLine(ctx, toX(c), topY, toX(c), botY + panelH, 'rgba(139, 26, 26, 0.6)', [2, 3]);
+        ctx.fillStyle = PAL.accent; ctx.font = font(10, 'italic'); ctx.textAlign = 'center';
+        ctx.fillText(lbl, toX(c), topY - 5);
+      });
+
+      ctx.fillStyle = PAL.muted; ctx.font = font(10); ctx.textAlign = 'center';
+      [-2, -1.5, -1, -0.5, 0].forEach(cv => {
+        ctx.fillText(cv.toFixed(1), toX(cv), botY + panelH + 13);
+      });
+      ctx.textAlign = 'right';
+      ctx.fillText('2', padL - 5, toZ(2) + 3.5);
+      ctx.fillText('0', padL - 5, toZ(0) + 3.5);
+      ctx.fillText('−2', padL - 5, toZ(-2) + 3.5);
+      ctx.fillText(imHalf.toFixed(2), padL - 5, topY + 8);
+      ctx.fillText('−' + imHalf.toFixed(2), padL - 5, topY + panelH);
+      ctx.fillStyle = PAL.ink; ctx.font = font(11, 'italic'); ctx.textAlign = 'center';
+      ctx.fillText('c = r/2 − r²/4', padL + plotW / 2, h - 5);
+      [[topY + panelH / 2, 'Im c'], [botY + panelH / 2, 'z']].forEach(([yc, lbl]) => {
+        ctx.save(); ctx.translate(11, yc); ctx.rotate(-Math.PI / 2); ctx.fillText(lbl, 0, 0); ctx.restore();
+      });
+    }
+
+    // ── Figure 18: delay embedding + predictability ──
+    let embedX = null;
+    function renderFig18() {
+      if (!embedX) {
+        embedX = [];
+        const p = lorenzRK4([1, 1, 1], 3000, 0.01);
+        lorenzRK4(p, 7000, 0.01, (i, x) => embedX.push(x));
+      }
+      const TAU = 17;
+      const a = setupCanvas('canvas-embed');
+      if (a) {
+        const ctx = a.ctx;
+        const pad = { top: 26, right: 14, bottom: 34, left: 44 };
+        const g = drawAxes(ctx, pad, a.width, a.height, {
+          title: 'Rebuilt from x(t) alone', xMin: -21, xMax: 21, yMin: -21, yMax: 21,
+          xTicks: [-20, -10, 0, 10, 20], yTicks: [-20, -10, 0, 10, 20], xLabel: 'x(t)', yLabel: 'x(t + τ)'
+        });
+        g.clip();
+        ctx.strokeStyle = 'rgba(139, 26, 26, 0.7)'; ctx.lineWidth = 0.7;
+        ctx.beginPath();
+        for (let i = 0; i + TAU < embedX.length; i++) {
+          const px = g.toX(embedX[i]), py = g.toY(embedX[i + TAU]);
+          i ? ctx.lineTo(px, py) : ctx.moveTo(px, py);
+        }
+        ctx.stroke();
+        g.unclip();
+      }
+
+      const b = setupCanvas('canvas-predict');
+      if (b) {
+        const ctx = b.ctx;
+        const pad = { top: 26, right: 14, bottom: 34, left: 50 };
+        const TMAX = 40;
+        const g = drawAxes(ctx, pad, b.width, b.height, {
+          title: 'Ensemble spread, Lorenz', xMin: 0, xMax: TMAX, yMin: -13.5, yMax: 2,
+          xTicks: [0, 10, 20, 30, 40], yTicks: [-12, -9, -6, -3, 0],
+          yFmt: pow10, xLabel: 't', yLabel: 'RMS spread'
+        });
+        dashedLine(ctx, g.toX(0), g.toY(Math.log10(7.38)), g.toX(TMAX), g.toY(Math.log10(7.38)), PAL.ink, [2, 3]);
+        const base = lorenzRK4([1, 1, 1], 4000, 0.005);
+        const rng = mulberry32(3);
+        const R01 = () => rng() / 4294967296;
+        const D0 = [1e-3, 1e-6, 1e-9, 1e-12];
+        const M = 40, dt = 0.01, STEPS = Math.round(TMAX / dt);
+        g.clip();
+        D0.forEach((d0, k) => {
+          const ens = [];
+          for (let m = 0; m < M; m++) {
+            const v = [R01() - 0.5, R01() - 0.5, R01() - 0.5];
+            const nv = Math.hypot(v[0], v[1], v[2]) || 1;
+            const rad = d0 * Math.cbrt(R01());
+            ens.push([base[0] + rad * v[0] / nv, base[1] + rad * v[1] / nv, base[2] + rad * v[2] / nv]);
+          }
+          ctx.strokeStyle = SERIES4[k]; ctx.lineWidth = 1.4;
+          ctx.beginPath();
+          for (let st = 0; st <= STEPS; st++) {
+            if (st % 10 === 0) {
+              let mx = 0, my = 0, mz = 0;
+              ens.forEach(e => { mx += e[0]; my += e[1]; mz += e[2]; });
+              mx /= M; my /= M; mz /= M;
+              let ss = 0;
+              ens.forEach(e => { ss += (e[0] - mx) ** 2 + (e[1] - my) ** 2 + (e[2] - mz) ** 2; });
+              const sp = Math.log10(Math.sqrt(ss / M));
+              st ? ctx.lineTo(g.toX(st * dt), g.toY(sp)) : ctx.moveTo(g.toX(0), g.toY(sp));
+            }
+            if (st < STEPS) for (let m = 0; m < M; m++) ens[m] = lorenzRK4(ens[m], 1, dt);
+          }
+          ctx.stroke();
+        });
+        g.unclip();
+        ctx.fillStyle = 'rgba(255,255,255,0.85)';
+        ctx.fillRect(g.toX(29), g.toY(-7.4), g.toX(39.6) - g.toX(29), g.toY(-13.2) - g.toY(-7.4));
+        legend(ctx, g.toX(30), g.toY(-8.3), D0.map((d, k) => [SERIES4[k], 'δ₀ = ' + pow10(Math.round(Math.log10(d)))]));
+      }
+    }
+
+    // ── lazy rendering: draw each figure as it nears the viewport ──
+    const figs = [
+      ['fig-1', renderFig1], ['fig-2', renderFig2], ['fig-3', renderFig3], ['fig-4', renderFig4],
+      ['fig-5', renderCobweb], ['fig-6', renderFig6], ['fig-7', renderFig7], ['fig-8', renderFig8],
+      ['fig-9', renderFig9], ['fig-10', renderFig10], ['fig-11', renderFig11], ['fig-12', renderFig12],
+      ['fig-13', renderFig13], ['fig-14', renderStandard], ['fig-15', renderFig15], ['fig-16', renderFig16],
+      ['fig-17', renderFig17], ['fig-18', renderFig18]
+    ].map(([id, render]) => ({ el: document.getElementById(id), render, done: false, w: 0 }))
+     .filter(f => f.el);
+
+    function run(f) {
+      f.w = f.el.clientWidth;
+      try { f.render(); } catch (err) { console.error('figure ' + f.el.id + ' failed:', err); }
+      f.done = true;
+    }
+
+    if ('IntersectionObserver' in window) {
+      const io = new IntersectionObserver(entries => {
+        entries.forEach(e => {
+          if (!e.isIntersecting) return;
+          const f = figs.find(x => x.el === e.target);
+          if (f && !f.done) run(f);
+          io.unobserve(e.target);
+        });
+      }, { rootMargin: '600px 0px' });
+      figs.forEach(f => io.observe(f.el));
+    } else {
+      figs.forEach(run);
+    }
+
+    let resizeTimer;
+    window.addEventListener('resize', () => {
+      clearTimeout(resizeTimer);
+      resizeTimer = setTimeout(() => figs.forEach(f => { if (f.done && f.el.clientWidth !== f.w) run(f); }), 150);
+    });
+
+    if (document.fonts && document.fonts.ready) {
+      document.fonts.ready.then(() => figs.forEach(f => { if (f.done) run(f); }));
+    }
+
+    // ── interactive controls ──
+    function wireSlider(sliderId, chipsId, attr, state, key, render) {
+      const slider = document.getElementById(sliderId);
+      const chips = document.getElementById(chipsId);
+      if (!slider) return;
+      let pending = false;
+      const schedule = () => {
+        if (pending) return;
+        pending = true;
+        requestAnimationFrame(() => { pending = false; render(); });
+      };
+      const markChips = () => {
+        if (!chips) return;
+        chips.querySelectorAll('.chip').forEach(c => c.classList.toggle('on', Math.abs(parseFloat(c.dataset[attr]) - state[key]) < 1e-9));
+      };
+      slider.addEventListener('input', () => { state[key] = parseFloat(slider.value); markChips(); schedule(); });
+      if (chips) chips.addEventListener('click', e => {
+        const btn = e.target.closest('.chip');
+        if (!btn) return;
+        state[key] = parseFloat(btn.dataset[attr]);
+        slider.value = String(state[key]);
+        markChips(); schedule();
+      });
+    }
+    wireSlider('r-slider', 'r-chips', 'r', COB, 'r', renderCobweb);
+    wireSlider('k-slider', 'k-chips', 'k', STD, 'K', renderStandard);
+
+    // ── Lorenz drag-to-rotate ──
+    const lc = document.getElementById('canvas-lorenz-3d');
+    if (lc) {
+      let dragging = false, lastX = 0, lastY = 0;
+      lc.addEventListener('pointerdown', e => {
+        dragging = true; lastX = e.clientX; lastY = e.clientY;
+        lc.setPointerCapture(e.pointerId);
+      });
+      lc.addEventListener('pointermove', e => {
+        if (!dragging) return;
+        LORENZ_VIEW.yaw += (e.clientX - lastX) * 0.012;
+        LORENZ_VIEW.pitch = Math.max(-1.2, Math.min(1.2, LORENZ_VIEW.pitch + (e.clientY - lastY) * 0.012));
+        lastX = e.clientX; lastY = e.clientY;
+        renderLorenz3D();
+      });
+      const stop = () => { dragging = false; };
+      lc.addEventListener('pointerup', stop);
+      lc.addEventListener('pointercancel', stop);
+      const resetBtn = document.getElementById('reset-lorenz-btn');
+      if (resetBtn) resetBtn.addEventListener('click', () => { Object.assign(LORENZ_VIEW, LORENZ_DEFAULT); renderLorenz3D(); });
+    }
+
+    // ── copy button ──
+    const copyBtn = document.getElementById('copy-cli-btn');
+    if (copyBtn) {
+      copyBtn.addEventListener('click', () => {
+        const text = document.getElementById('cli-snippet').textContent;
+        const done = () => { copyBtn.textContent = 'Copied'; setTimeout(() => { copyBtn.textContent = 'Copy'; }, 1600); };
+        if (navigator.clipboard && window.isSecureContext) {
+          navigator.clipboard.writeText(text).then(done, () => {});
+        } else {
+          const ta = document.createElement('textarea');
+          ta.value = text; document.body.appendChild(ta); ta.select();
+          try { document.execCommand('copy'); done(); } catch (err) { /* ignore */ }
+          document.body.removeChild(ta);
+        }
+      });
+    }
+  })();
+  </script>
+</body>
+</html>

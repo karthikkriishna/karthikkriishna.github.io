@@ -1,0 +1,320 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Karthik Krishna</title>
+  <link rel="stylesheet" href="https://latex.vercel.app/style.css" />
+  <style>
+    :root {
+      --bg: #f9f9f9;
+      --card: #ffffff;
+      --edge: #e8e8e8;
+      --ink: #1c1c1c;
+      --muted: #555;
+      --faint: #999;
+      --accent: #8b1a1a;
+      --shadow: 0 1px 3px rgba(0,0,0,0.05);
+      --shadow-hover: 0 6px 18px rgba(0,0,0,0.09);
+    }
+
+    body {
+      /* undo latex.css body constraints */
+      max-width: 100%;
+      width: auto;
+      margin: 0;
+      padding: 0;
+      background: var(--bg);
+      color: var(--ink);
+      font-size: 1rem;
+      line-height: 1.7;
+    }
+
+    .bento {
+      max-width: 980px;
+      margin: 0 auto;
+      padding: 3rem 1.5rem 2.5rem;
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      grid-template-areas:
+        "intro intro photo"
+        "exp   proj  blog"
+        "bw    now   now"
+        "foot  foot  foot";
+      gap: 1rem;
+    }
+
+    .card {
+      background: var(--card);
+      border: 1px solid var(--edge);
+      border-radius: 12px;
+      box-shadow: var(--shadow);
+      padding: 1.5rem 1.6rem;
+    }
+
+    /* ── intro ── */
+    .intro { grid-area: intro; }
+
+    .intro h1 {
+      font-size: 1.9rem;
+      margin: 0 0 0.2rem;
+      text-align: left;
+      line-height: 1.2;
+    }
+
+    .intro .subtitle {
+      font-variant: small-caps;
+      letter-spacing: 0.09em;
+      font-size: 0.85rem;
+      color: var(--faint);
+      margin-bottom: 1rem;
+    }
+
+    .intro p {
+      margin: 0 0 0.8rem;
+      font-size: 0.96rem;
+      color: #2c2c2c;
+    }
+
+    .intro p:last-child { margin-bottom: 0; }
+    .intro a { color: var(--accent); }
+
+    /* ── photo ── */
+    .photo {
+      grid-area: photo;
+      padding: 0;
+      overflow: hidden;
+      min-height: 240px;
+    }
+
+    .photo img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+
+    /* ── nav tiles ── */
+    .tile {
+      display: block;
+      text-decoration: none;
+      color: var(--ink);
+      transition: transform 0.15s ease, box-shadow 0.15s ease, border-color 0.15s ease;
+    }
+
+    .tile:hover,
+    .tile:focus-visible {
+      transform: translateY(-3px);
+      box-shadow: var(--shadow-hover);
+      border-color: #d8cfcf;
+    }
+
+    .tile:focus-visible {
+      outline: 2px solid var(--accent);
+      outline-offset: 2px;
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .tile { transition: none; }
+      .tile:hover, .tile:focus-visible { transform: none; }
+    }
+
+    .tile .label {
+      font-variant: small-caps;
+      letter-spacing: 0.13em;
+      font-size: 0.7rem;
+      color: var(--faint);
+      margin-bottom: 0.5rem;
+    }
+
+    .tile h2 {
+      font-size: 1.15rem;
+      margin: 0 0 0.3rem;
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 0.5rem;
+    }
+
+    .tile h2 .arrow {
+      color: var(--faint);
+      font-size: 1rem;
+      transition: transform 0.15s ease, color 0.15s ease;
+    }
+
+    .tile:hover h2 .arrow,
+    .tile:focus-visible h2 .arrow {
+      transform: translateX(4px);
+      color: var(--accent);
+    }
+
+    .tile:hover h2, .tile:focus-visible h2 { color: var(--accent); }
+
+    .tile p {
+      margin: 0;
+      font-size: 0.88rem;
+      color: var(--muted);
+    }
+
+    .exp  { grid-area: exp; }
+    .proj { grid-area: proj; }
+    .blog { grid-area: blog; }
+    .bw   { grid-area: bw; }
+
+    /* ── now ── */
+    .now { grid-area: now; }
+
+    .now .label {
+      font-variant: small-caps;
+      letter-spacing: 0.13em;
+      font-size: 0.7rem;
+      color: var(--faint);
+      margin-bottom: 0.6rem;
+    }
+
+    .now ul {
+      list-style: disc;
+      margin: 0;
+      padding-left: 1.2rem;
+    }
+
+    .now li {
+      font-size: 0.92rem;
+      color: #2c2c2c;
+      margin-bottom: 0.3rem;
+    }
+
+    .now li:last-child { margin-bottom: 0; }
+    .now li::before { content: none !important; }
+
+    /* ── footer strip ── */
+    .foot {
+      grid-area: foot;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 0.6rem;
+      padding: 1rem 1.6rem;
+    }
+
+    .foot .links a {
+      color: var(--accent);
+      text-decoration: none;
+      font-size: 0.92rem;
+    }
+
+    .foot .links a:hover { text-decoration: underline; }
+    .foot .links .sep { color: var(--faint); margin: 0 0.5rem; }
+
+    .foot .credit {
+      font-size: 0.78rem;
+      color: var(--faint);
+    }
+
+    .foot .credit a { color: var(--faint); }
+    .foot .credit a:hover { color: var(--muted); }
+
+    /* ── responsive ── */
+    @media (max-width: 860px) {
+      .bento {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        grid-template-areas:
+          "intro intro"
+          "photo now"
+          "exp   proj"
+          "blog  bw"
+          "foot  foot";
+      }
+    }
+
+    @media (max-width: 560px) {
+      .bento {
+        grid-template-columns: 1fr;
+        grid-template-areas:
+          "intro"
+          "photo"
+          "exp"
+          "proj"
+          "blog"
+          "bw"
+          "now"
+          "foot";
+        padding: 1.5rem 1rem 2rem;
+      }
+      .photo { min-height: 0; }
+      .photo img { aspect-ratio: 4 / 3; height: auto; }
+      .foot { flex-direction: column; align-items: flex-start; }
+    }
+  </style>
+</head>
+<body>
+
+  <main class="bento">
+
+    <section class="card intro">
+      <h1>Karthik Krishna</h1>
+      <div class="subtitle">Mathematics · IISER Mohali</div>
+      <p>
+        I'm a third-year Mathematics undergraduate at
+        <a href="https://www.iisermohali.ac.in/">IISER Mohali</a>. My interests sit at the
+        intersection of mathematics and the social sciences — particularly developmental
+        economics and evolutionary game theory. I'm drawn to questions about how agents
+        interact, and what that implies for economic and social outcomes.
+      </p>
+      <p>
+        Outside academics: films, cricket, football, and F1 — all followed more seriously
+        than I probably should. Click around, and reach out if you want to talk.
+      </p>
+    </section>
+
+    <div class="card photo">
+      <img src="assets/img/pfp.jpg" alt="Karthik Krishna" />
+    </div>
+
+    <a class="card tile exp" href="experience.html">
+      <div class="label">01</div>
+      <h2>Experience <span class="arrow">→</span></h2>
+      <p>Education, work &amp; skills</p>
+    </a>
+
+    <a class="card tile proj" href="projects.html">
+      <div class="label">02</div>
+      <h2>Projects <span class="arrow">→</span></h2>
+      <p>Things I've built &amp; explored</p>
+    </a>
+
+    <a class="card tile blog" href="writing.html">
+      <div class="label">03</div>
+      <h2>Blog <span class="arrow">→</span></h2>
+      <p>Occasional writing</p>
+    </a>
+
+    <a class="card tile bw" href="beyond_work.html">
+      <div class="label">04</div>
+      <h2>Beyond work <span class="arrow">→</span></h2>
+      <p>Films, sport &amp; everything else</p>
+    </a>
+
+    <section class="card now">
+      <div class="label">Now</div>
+      <ul>
+        <li>Exploring chaos theory &amp; nonlinear dynamics</li>
+        <li>Reading around econophysics and market microstructure</li>
+      </ul>
+    </section>
+
+    <div class="card foot">
+      <div class="links">
+        <a href="mailto:ms24132@iisermohali.ac.in">ms24132@iisermohali.ac.in</a><span class="sep">·</span>
+        <a href="https://github.com/karthikkriishna">github</a><span class="sep">·</span>
+        <a href="https://linkedin.com/in/">linkedin</a><span class="sep">·</span>
+        <a href="https://letterboxd.com/karthikkrishna/">letterboxd</a>
+      </div>
+      <div class="credit">&copy; 2026 Karthik Krishna · built with <a href="https://latex.vercel.app/">latex.css</a></div>
+    </div>
+
+  </main>
+
+</body>
+</html>

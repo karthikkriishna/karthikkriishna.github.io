@@ -40,11 +40,11 @@
       display: grid;
       grid-template-columns: repeat(12, minmax(0, 1fr));
       grid-template-areas:
-        "intro intro intro intro intro intro intro intro photo photo photo photo"
+        "intro intro intro intro intro intro intro intro intro intro intro intro"
         "exp   exp   exp   proj  proj  proj  blog  blog  blog  bw    bw    bw"
         "foot  foot  foot  foot  foot  foot  foot  foot  foot  foot  foot  foot";
       gap: 1rem;
-      /* start at the top and let the intro/photo row grow to fill the window (up to a cap),
+      /* start at the top and let the intro row grow to fill the window (up to a cap),
          so a short page doesn't leave a blank band at the bottom */
       box-sizing: border-box;
       grid-template-rows: 1fr auto auto;
@@ -70,41 +70,36 @@
 
     .intro h1 {
       font-size: 1.9rem;
-      margin: 0 0 0.2rem;
+      margin: 0;
       text-align: left;
       line-height: 1.2;
     }
 
-    .intro .subtitle {
-      font-variant: small-caps;
-      letter-spacing: 0.09em;
-      font-size: 0.85rem;
-      color: var(--faint);
-      margin-bottom: 1rem;
-    }
-
     .intro p {
       margin: 0 0 0.8rem;
-      font-size: 0.96rem;
+      font-size: 1.02rem;
       color: #2c2c2c;
     }
 
     .intro p:last-child { margin-bottom: 0; }
     .intro a { color: var(--accent); }
 
-    /* ── photo ── */
-    .photo {
-      grid-area: photo;
-      padding: 0;
-      overflow: hidden;
-      min-height: 240px;
+    /* ── avatar ── */
+    .intro-head {
+      display: flex;
+      align-items: center;
+      gap: 1.2rem;
+      margin-bottom: 1.2rem;
     }
 
-    .photo img {
-      width: 100%;
-      height: 100%;
+    .avatar {
+      width: 92px;
+      height: 92px;
+      flex: none;
+      border-radius: 50%;
       object-fit: cover;
-      display: block;
+      border: 1px solid var(--edge);
+      box-shadow: var(--shadow);
     }
 
     /* ── nav tiles ── */
@@ -210,7 +205,7 @@
         grid-template-columns: repeat(2, minmax(0, 1fr));
         grid-template-rows: 1fr auto auto auto;
         grid-template-areas:
-          "intro photo"
+          "intro intro"
           "exp   proj"
           "blog  bw"
           "foot  foot";
@@ -222,7 +217,6 @@
         grid-template-columns: 1fr;
         grid-template-areas:
           "intro"
-          "photo"
           "exp"
           "proj"
           "blog"
@@ -232,8 +226,9 @@
         min-height: 0;
         padding: 1.5rem 1rem 2rem;
       }
-      .photo { min-height: 0; }
-      .photo img { aspect-ratio: 4 / 3; height: auto; }
+      .avatar { width: 60px; height: 60px; }
+      .intro-head { gap: 0.9rem; }
+      .intro h1 { font-size: 1.5rem; white-space: nowrap; }
       .foot { flex-direction: column; align-items: flex-start; }
     }
   </style>
@@ -243,24 +238,21 @@
   <main class="bento">
 
     <section class="card intro">
-      <h1>Karthik Krishna</h1>
-      <div class="subtitle">Mathematics · IISER Mohali</div>
+      <div class="intro-head">
+        <img class="avatar" src="assets/img/avatar.jpg" alt="Karthik Krishna" />
+        <h1>Karthik Krishna</h1>
+      </div>
       <p>
-        I'm a third-year Mathematics undergraduate at
-        <a href="https://www.iisermohali.ac.in/">IISER Mohali</a>. My interests sit at the
-        intersection of mathematics and the social sciences — particularly developmental
-        economics and evolutionary game theory. I'm drawn to questions about how agents
-        interact, and what that implies for economic and social outcomes.
+        I’m a third-year maths student at <a href="https://www.iisermohali.ac.in/">IISER Mohali</a>.
+        I’m interested in evolutionary game theory and development economics, and in what simple
+        mathematical models can tell us about how societies work. Most of what I’ve done so far is
+        on the projects page.
       </p>
       <p>
-        Outside academics: films, cricket, football, and F1 — all followed more seriously
-        than I probably should. Click around, and reach out if you want to talk.
+        Outside of that, I watch a lot of films and follow cricket, football and F1. If you want to
+        talk about any of it, my email is at the bottom.
       </p>
     </section>
-
-    <div class="card photo">
-      <img src="assets/img/pfp.jpg" alt="Karthik Krishna" />
-    </div>
 
     <a class="card tile exp" href="experience.html">
       <div class="label">01</div>

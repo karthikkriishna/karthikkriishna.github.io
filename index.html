@@ -44,11 +44,12 @@
         "exp   exp   exp   proj  proj  proj  blog  blog  blog  bw    bw    bw"
         "foot  foot  foot  foot  foot  foot  foot  foot  foot  foot  foot  foot";
       gap: 1rem;
-      /* fill the window and sit in the middle of it, so short screens of content don't leave a blank bottom */
+      /* start at the top and let the intro/photo row grow to fill the window (up to a cap),
+         so a short page doesn't leave a blank band at the bottom */
       box-sizing: border-box;
-      min-height: 100vh;
-      min-height: 100dvh;
-      align-content: center;
+      grid-template-rows: 1fr auto auto;
+      min-height: min(100vh, 840px);
+      min-height: min(100dvh, 840px);
     }
 
     .card {
@@ -60,7 +61,12 @@
     }
 
     /* ── intro ── */
-    .intro { grid-area: intro; }
+    .intro {
+      grid-area: intro;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+    }
 
     .intro h1 {
       font-size: 1.9rem;
@@ -202,6 +208,7 @@
     @media (max-width: 860px) {
       .bento {
         grid-template-columns: repeat(2, minmax(0, 1fr));
+        grid-template-rows: 1fr auto auto auto;
         grid-template-areas:
           "intro photo"
           "exp   proj"
@@ -221,6 +228,8 @@
           "blog"
           "bw"
           "foot";
+        grid-template-rows: none;
+        min-height: 0;
         padding: 1.5rem 1rem 2rem;
       }
       .photo { min-height: 0; }

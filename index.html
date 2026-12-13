@@ -34,15 +34,16 @@
     }
 
     .bento {
-      max-width: 1060px;
+      max-width: 980px;
       margin: 0 auto;
       padding: 3rem 1.5rem 2.5rem;
       display: grid;
-      grid-template-columns: repeat(12, minmax(0, 1fr));
+      grid-template-columns: repeat(3, minmax(0, 1fr));
       grid-template-areas:
-        "intro intro intro intro intro intro intro intro intro intro intro intro"
-        "exp   exp   exp   proj  proj  proj  blog  blog  blog  bw    bw    bw"
-        "foot  foot  foot  foot  foot  foot  foot  foot  foot  foot  foot  foot";
+        "intro intro photo"
+        "exp   proj  blog"
+        "bw    now   now"
+        "foot  foot  foot";
       gap: 1rem;
     }
 
@@ -55,49 +56,41 @@
     }
 
     /* ── intro ── */
-    .intro {
-      grid-area: intro;
-      padding: 2.4rem 2.6rem;
-    }
+    .intro { grid-area: intro; }
 
     .intro h1 {
-      font-size: 2.1rem;
-      margin: 0;
+      font-size: 1.9rem;
+      margin: 0 0 1rem;
       text-align: left;
       line-height: 1.2;
     }
 
     .intro p {
       margin: 0 0 0.8rem;
-      font-size: 1.15rem;
-      line-height: 1.75;
+      font-size: 0.96rem;
       color: #2c2c2c;
     }
 
     .intro p:last-child { margin-bottom: 0; }
     .intro a { color: var(--accent); }
 
-    /* ── avatar ── */
-    .intro-head {
-      display: flex;
-      align-items: center;
-      gap: 1.6rem;
-      margin-bottom: 1.6rem;
+    /* ── photo ── */
+    .photo {
+      grid-area: photo;
+      padding: 0;
+      overflow: hidden;
+      min-height: 240px;
     }
 
-    .avatar {
-      width: 128px;
-      height: 128px;
-      flex: none;
-      border-radius: 50%;
+    .photo img {
+      width: 100%;
+      height: 100%;
       object-fit: cover;
-      border: 1px solid var(--edge);
-      box-shadow: var(--shadow);
+      display: block;
     }
 
     /* ── nav tiles ── */
     .tile {
-      padding: 1.9rem;
       display: block;
       text-decoration: none;
       color: var(--ink);
@@ -130,7 +123,7 @@
     }
 
     .tile h2 {
-      font-size: 1.35rem;
+      font-size: 1.15rem;
       margin: 0 0 0.3rem;
       display: flex;
       align-items: baseline;
@@ -154,7 +147,7 @@
 
     .tile p {
       margin: 0;
-      font-size: 0.98rem;
+      font-size: 0.88rem;
       color: var(--muted);
     }
 
@@ -162,6 +155,27 @@
     .proj { grid-area: proj; }
     .blog { grid-area: blog; }
     .bw   { grid-area: bw; }
+
+    /* ── now ── */
+    .now { grid-area: now; }
+
+    .now .label {
+      font-variant: small-caps;
+      letter-spacing: 0.13em;
+      font-size: 0.7rem;
+      color: var(--faint);
+      margin-bottom: 0.6rem;
+    }
+
+    .wisdom-line {
+      margin: 0;
+      font-size: 1.05rem;
+      font-style: italic;
+      line-height: 1.6;
+      color: #2c2c2c;
+      text-align: left;
+      hyphens: none;
+    }
 
     /* ── footer strip ── */
     .foot {
@@ -199,6 +213,7 @@
         grid-template-columns: repeat(2, minmax(0, 1fr));
         grid-template-areas:
           "intro intro"
+          "photo now"
           "exp   proj"
           "blog  bw"
           "foot  foot";
@@ -210,19 +225,17 @@
         grid-template-columns: 1fr;
         grid-template-areas:
           "intro"
+          "photo"
           "exp"
           "proj"
           "blog"
           "bw"
+          "now"
           "foot";
         padding: 1.5rem 1rem 2rem;
       }
-      .intro { padding: 1.6rem 1.5rem; }
-      .avatar { width: 68px; height: 68px; }
-      .intro-head { gap: 1rem; margin-bottom: 1.1rem; }
-      .intro h1 { font-size: 1.6rem; white-space: nowrap; }
-      .intro p { font-size: 1.02rem; line-height: 1.7; }
-      .tile { padding: 1.5rem 1.6rem; }
+      .photo { min-height: 0; }
+      .photo img { aspect-ratio: 4 / 3; height: auto; }
       .foot { flex-direction: column; align-items: flex-start; }
     }
   </style>
@@ -232,10 +245,7 @@
   <main class="bento">
 
     <section class="card intro">
-      <div class="intro-head">
-        <img class="avatar" src="assets/img/avatar.jpg" alt="Karthik Krishna" />
-        <h1>Karthik Krishna</h1>
-      </div>
+      <h1>Karthik Krishna</h1>
       <p>
         I’m a third-year maths student at <a href="https://www.iisermohali.ac.in/">IISER Mohali</a>.
         I’m interested in evolutionary game theory and development economics, and in what simple
@@ -247,6 +257,10 @@
         talk about any of it, my email is at the bottom.
       </p>
     </section>
+
+    <div class="card photo">
+      <img src="assets/img/pfp.jpg" alt="Karthik Krishna" />
+    </div>
 
     <a class="card tile exp" href="experience.html">
       <div class="label">01</div>
@@ -272,6 +286,11 @@
       <p>Films, sport &amp; everything else</p>
     </a>
 
+    <section class="card now">
+      <div class="label">Proverb of the day</div>
+      <p class="wisdom-line">Still waters run deep.</p>
+    </section>
+
     <div class="card foot">
       <div class="links">
         <a href="mailto:ms24132@iisermohali.ac.in">ms24132@iisermohali.ac.in</a><span class="sep">·</span>
@@ -283,5 +302,45 @@
 
   </main>
 
+  <script>
+    (function () {
+      var lines = [
+        "Still waters run deep.",
+        "Rome wasn’t built in a day.",
+        "Fall seven times, stand up eight.",
+        "A watched pot never boils.",
+        "Many hands make light work.",
+        "Empty vessels make the most noise.",
+        "Fortune favours the bold.",
+        "Don’t count your chickens before they hatch.",
+        "A journey of a thousand miles begins with a single step.",
+        "Too many cooks spoil the broth.",
+        "Cut your coat according to your cloth.",
+        "Actions speak louder than words.",
+        "You can lead a horse to water, but you can’t make it drink.",
+        "Every cloud has a silver lining.",
+        "Look before you leap.",
+        "Necessity is the mother of invention.",
+        "A bird in the hand is worth two in the bush.",
+        "Haste makes waste.",
+        "The grass is always greener on the other side.",
+        "Don’t put all your eggs in one basket.",
+        "All that glitters is not gold.",
+        "Better late than never.",
+        "Where there’s a will, there’s a way.",
+        "Don’t judge a book by its cover.",
+        "Half a loaf is better than none.",
+        "When in Rome, do as the Romans do.",
+        "Slow and steady wins the race.",
+        "Patience is bitter, but its fruit is sweet.",
+        "The early bird catches the worm.",
+        "Practice makes perfect."
+      ];
+      var d = new Date();
+      var day = Math.floor((Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()) - Date.UTC(2026, 0, 1)) / 864e5);
+      var el = document.querySelector(".wisdom-line");
+      if (el) el.textContent = lines[((day % lines.length) + lines.length) % lines.length];
+    })();
+  </script>
 </body>
 </html>

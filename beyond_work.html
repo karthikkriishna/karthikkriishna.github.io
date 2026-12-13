@@ -105,6 +105,49 @@
     }
     a { color: var(--accent); }
 
+    /* ── "recommend me" drop-downs inside the Cinema / Reading cards ── */
+    :root { interpolate-size: allow-keywords; }
+    details.rec { margin-top: 0.7rem; }
+    details.rec summary {
+      list-style: none; cursor: pointer; display: inline-block;
+      font-size: 0.88rem; color: var(--accent);
+    }
+    details.rec summary::-webkit-details-marker { display: none; }
+    details.rec summary::before {
+      content: "+"; display: inline-block; width: 0.9em;
+      transition: transform 0.25s ease;
+    }
+    details.rec[open] summary::before { transform: rotate(45deg); }
+    details.rec summary:hover { text-decoration: underline; text-underline-offset: 3px; }
+    details.rec::details-content {
+      height: 0; overflow: clip;
+      transition: height 0.3s ease, content-visibility 0.3s allow-discrete;
+    }
+    details.rec[open]::details-content { height: auto; }
+    details.rec[open] .rec-form { animation: rec-in 0.35s ease-out; }
+    @keyframes rec-in { from { opacity: 0; transform: translateY(-6px); } to { opacity: 1; transform: none; } }
+
+    .rec-form { display: grid; grid-template-columns: 3fr 2fr; gap: 0.6rem; padding: 0.7rem 0 0.1rem; }
+    .rec-form .full { grid-column: 1 / -1; }
+    .rec-form input[type="text"], .rec-form textarea {
+      font: inherit; font-size: 0.92rem; color: var(--ink);
+      background: #fff; border: 1px solid var(--edge); border-radius: 8px;
+      padding: 0.45rem 0.6rem; width: 100%; box-sizing: border-box;
+    }
+    .rec-form textarea { resize: vertical; min-height: 3.6rem; }
+    .rec-form input:focus, .rec-form textarea:focus { outline: 2px solid rgba(139,26,26,0.2); border-color: var(--accent); }
+    .rec-form button {
+      justify-self: start; font: inherit; font-size: 0.88rem; cursor: pointer;
+      padding: 0.35rem 0.95rem; background: var(--card); color: var(--ink);
+      border: 1px solid var(--edge); border-radius: 10px; box-shadow: var(--shadow);
+    }
+    .rec-form button:hover { color: var(--accent); box-shadow: var(--shadow-hover); }
+    .box:has(details[open]):hover { transform: none; box-shadow: var(--shadow); }  /* don't lift the card while typing */
+    .thanks { display: none; }
+    .box p.thanks { margin: 0.6rem 0 0; font-size: 0.88rem; color: var(--accent); }
+    .thanks:target { display: block; }
+    @media (max-width: 560px) { .rec-form { grid-template-columns: 1fr; } }
+
     footer {
       text-align: center;
       margin-top: 3rem;
@@ -127,6 +170,22 @@
   <div class="section-label">Cinema</div>
   <div class="box">
     <p>I watch a lot of films — I log everything on <a href="https://letterboxd.com/karthikkrishna/">Letterboxd</a>.</p>
+    <details class="rec">
+      <summary>recommend me a film</summary>
+      <form class="rec-form" action="https://api.web3forms.com/submit" method="POST">
+        <input type="hidden" name="access_key" value="YOUR_ACCESS_KEY_HERE">
+        <input type="hidden" name="subject" value="Film recommendation from your website">
+        <input type="hidden" name="from_name" value="Website recommendations">
+        <input type="hidden" name="kind" value="Film">
+        <input type="hidden" name="redirect" value="https://karthikkriishna.github.io/beyond_work.html#thanks-film">
+        <input type="checkbox" name="botcheck" style="display: none;" tabindex="-1" autocomplete="off">
+        <input type="text" name="title" required maxlength="200" placeholder="film or show" aria-label="Title">
+        <input type="text" name="name" maxlength="100" placeholder="your name (optional)" aria-label="Your name">
+        <textarea class="full" name="why" maxlength="1000" rows="2" placeholder="why I’d like it (optional)" aria-label="Why I'd like it"></textarea>
+        <button type="submit">send →</button>
+      </form>
+    </details>
+    <p id="thanks-film" class="thanks">Thanks, got it!</p>
   </div>
 
   <div class="section-label">Sports</div>
@@ -137,6 +196,22 @@
   <div class="section-label">Reading</div>
   <div class="box">
     <p>Mostly economics, history, and math-adjacent stuff. Add books or authors you like here.</p>
+    <details class="rec">
+      <summary>recommend me a book</summary>
+      <form class="rec-form" action="https://api.web3forms.com/submit" method="POST">
+        <input type="hidden" name="access_key" value="YOUR_ACCESS_KEY_HERE">
+        <input type="hidden" name="subject" value="Book recommendation from your website">
+        <input type="hidden" name="from_name" value="Website recommendations">
+        <input type="hidden" name="kind" value="Book">
+        <input type="hidden" name="redirect" value="https://karthikkriishna.github.io/beyond_work.html#thanks-book">
+        <input type="checkbox" name="botcheck" style="display: none;" tabindex="-1" autocomplete="off">
+        <input type="text" name="title" required maxlength="200" placeholder="book or author" aria-label="Title">
+        <input type="text" name="name" maxlength="100" placeholder="your name (optional)" aria-label="Your name">
+        <textarea class="full" name="why" maxlength="1000" rows="2" placeholder="why I’d like it (optional)" aria-label="Why I'd like it"></textarea>
+        <button type="submit">send →</button>
+      </form>
+    </details>
+    <p id="thanks-book" class="thanks">Thanks, got it!</p>
   </div>
 
   <div class="section-label">Links</div>

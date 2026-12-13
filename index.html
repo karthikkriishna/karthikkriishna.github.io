@@ -44,6 +44,11 @@
         "exp   exp   exp   proj  proj  proj  blog  blog  blog  bw    bw    bw"
         "foot  foot  foot  foot  foot  foot  foot  foot  foot  foot  foot  foot";
       gap: 1rem;
+      /* fill the window and sit in the middle of it, so short screens of content don't leave a blank bottom */
+      box-sizing: border-box;
+      min-height: 100vh;
+      min-height: 100dvh;
+      align-content: center;
     }
 
     .card {

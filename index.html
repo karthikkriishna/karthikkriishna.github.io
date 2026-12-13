@@ -34,7 +34,7 @@
     }
 
     .bento {
-      max-width: 980px;
+      max-width: 1060px;
       margin: 0 auto;
       padding: 3rem 1.5rem 2.5rem;
       display: grid;
@@ -44,12 +44,6 @@
         "exp   exp   exp   proj  proj  proj  blog  blog  blog  bw    bw    bw"
         "foot  foot  foot  foot  foot  foot  foot  foot  foot  foot  foot  foot";
       gap: 1rem;
-      /* start at the top and let the intro row grow to fill the window (up to a cap),
-         so a short page doesn't leave a blank band at the bottom */
-      box-sizing: border-box;
-      grid-template-rows: 1fr auto auto;
-      min-height: min(100vh, 840px);
-      min-height: min(100dvh, 840px);
     }
 
     .card {
@@ -63,13 +57,11 @@
     /* ── intro ── */
     .intro {
       grid-area: intro;
-      display: flex;
-      flex-direction: column;
-      justify-content: center;
+      padding: 2.4rem 2.6rem;
     }
 
     .intro h1 {
-      font-size: 1.9rem;
+      font-size: 2.6rem;
       margin: 0;
       text-align: left;
       line-height: 1.2;
@@ -77,7 +69,8 @@
 
     .intro p {
       margin: 0 0 0.8rem;
-      font-size: 1.02rem;
+      font-size: 1.15rem;
+      line-height: 1.75;
       color: #2c2c2c;
     }
 
@@ -88,13 +81,13 @@
     .intro-head {
       display: flex;
       align-items: center;
-      gap: 1.2rem;
-      margin-bottom: 1.2rem;
+      gap: 1.6rem;
+      margin-bottom: 1.6rem;
     }
 
     .avatar {
-      width: 92px;
-      height: 92px;
+      width: 128px;
+      height: 128px;
       flex: none;
       border-radius: 50%;
       object-fit: cover;
@@ -104,6 +97,7 @@
 
     /* ── nav tiles ── */
     .tile {
+      padding: 1.9rem;
       display: block;
       text-decoration: none;
       color: var(--ink);
@@ -136,7 +130,7 @@
     }
 
     .tile h2 {
-      font-size: 1.15rem;
+      font-size: 1.35rem;
       margin: 0 0 0.3rem;
       display: flex;
       align-items: baseline;
@@ -160,7 +154,7 @@
 
     .tile p {
       margin: 0;
-      font-size: 0.88rem;
+      font-size: 0.98rem;
       color: var(--muted);
     }
 
@@ -203,7 +197,6 @@
     @media (max-width: 860px) {
       .bento {
         grid-template-columns: repeat(2, minmax(0, 1fr));
-        grid-template-rows: 1fr auto auto auto;
         grid-template-areas:
           "intro intro"
           "exp   proj"
@@ -222,13 +215,14 @@
           "blog"
           "bw"
           "foot";
-        grid-template-rows: none;
-        min-height: 0;
         padding: 1.5rem 1rem 2rem;
       }
-      .avatar { width: 60px; height: 60px; }
-      .intro-head { gap: 0.9rem; }
-      .intro h1 { font-size: 1.5rem; white-space: nowrap; }
+      .intro { padding: 1.6rem 1.5rem; }
+      .avatar { width: 68px; height: 68px; }
+      .intro-head { gap: 1rem; margin-bottom: 1.1rem; }
+      .intro h1 { font-size: 1.6rem; white-space: nowrap; }
+      .intro p { font-size: 1.02rem; line-height: 1.7; }
+      .tile { padding: 1.5rem 1.6rem; }
       .foot { flex-direction: column; align-items: flex-start; }
     }
   </style>

@@ -38,12 +38,11 @@
       margin: 0 auto;
       padding: 3rem 1.5rem 2.5rem;
       display: grid;
-      grid-template-columns: repeat(3, minmax(0, 1fr));
+      grid-template-columns: repeat(12, minmax(0, 1fr));
       grid-template-areas:
-        "intro intro photo"
-        "exp   proj  blog"
-        "bw    now   now"
-        "foot  foot  foot";
+        "intro intro intro intro intro intro intro intro photo photo photo photo"
+        "exp   exp   exp   proj  proj  proj  blog  blog  blog  bw    bw    bw"
+        "foot  foot  foot  foot  foot  foot  foot  foot  foot  foot  foot  foot";
       gap: 1rem;
     }
 
@@ -164,32 +163,6 @@
     .blog { grid-area: blog; }
     .bw   { grid-area: bw; }
 
-    /* ── now ── */
-    .now { grid-area: now; }
-
-    .now .label {
-      font-variant: small-caps;
-      letter-spacing: 0.13em;
-      font-size: 0.7rem;
-      color: var(--faint);
-      margin-bottom: 0.6rem;
-    }
-
-    .now ul {
-      list-style: disc;
-      margin: 0;
-      padding-left: 1.2rem;
-    }
-
-    .now li {
-      font-size: 0.92rem;
-      color: #2c2c2c;
-      margin-bottom: 0.3rem;
-    }
-
-    .now li:last-child { margin-bottom: 0; }
-    .now li::before { content: none !important; }
-
     /* ── footer strip ── */
     .foot {
       grid-area: foot;
@@ -208,6 +181,8 @@
     }
 
     .foot .links a:hover { text-decoration: underline; }
+    .foot .links { text-align: left; hyphens: none; }
+    .foot .links a { white-space: nowrap; }
     .foot .links .sep { color: var(--faint); margin: 0 0.5rem; }
 
     .foot .credit {
@@ -223,8 +198,7 @@
       .bento {
         grid-template-columns: repeat(2, minmax(0, 1fr));
         grid-template-areas:
-          "intro intro"
-          "photo now"
+          "intro photo"
           "exp   proj"
           "blog  bw"
           "foot  foot";
@@ -241,7 +215,6 @@
           "proj"
           "blog"
           "bw"
-          "now"
           "foot";
         padding: 1.5rem 1rem 2rem;
       }
@@ -299,19 +272,10 @@
       <p>Films, sport &amp; everything else</p>
     </a>
 
-    <section class="card now">
-      <div class="label">Now</div>
-      <ul>
-        <li>Exploring chaos theory &amp; nonlinear dynamics</li>
-        <li>Reading around econophysics and market microstructure</li>
-      </ul>
-    </section>
-
     <div class="card foot">
       <div class="links">
         <a href="mailto:ms24132@iisermohali.ac.in">ms24132@iisermohali.ac.in</a><span class="sep">·</span>
         <a href="https://github.com/karthikkriishna">github</a><span class="sep">·</span>
-        <a href="https://linkedin.com/in/">linkedin</a><span class="sep">·</span>
         <a href="https://letterboxd.com/karthikkrishna/">letterboxd</a>
       </div>
       <div class="credit">&copy; 2026 Karthik Krishna · built with <a href="https://latex.vercel.app/">latex.css</a></div>

@@ -1,0 +1,619 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Karthik Krishna | Arrow’s Theorem, Topologically</title>
+  <meta name="description" content="A computer check of Baryshnikov’s topological proof of Arrow’s impossibility theorem: the homology of the space of rankings, Arrow’s theorem by brute force, and the degree argument." />
+  <link rel="stylesheet" href="https://latex.vercel.app/style.css" />
+  <script>
+    window.MathJax = {
+      tex: {
+        inlineMath: [['$', '$'], ['\\(', '\\)']],
+        displayMath: [['$$', '$$'], ['\\[', '\\]']],
+        tags: 'none'
+      }
+    };
+  </script>
+  <script id="MathJax-script" async src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
+  <style>
+    :root {
+      --bg: #f9f9f9;
+      --card: #ffffff;
+      --edge: #e8e8e8;
+      --ink: #1c1c1c;
+      --muted: #555;
+      --faint: #999;
+      --accent: #8b1a1a;
+      --shadow: 0 1px 3px rgba(0,0,0,0.05);
+      --shadow-hover: 0 6px 18px rgba(0,0,0,0.09);
+    }
+
+    html { scroll-behavior: smooth; }
+
+    body {
+      font-size: 1.05rem;
+      max-width: 860px;
+      margin: 0 auto;
+      padding: 2rem 1.5rem;
+      background: var(--bg);
+      color: var(--ink);
+      line-height: 1.75;
+    }
+
+    .nav-links {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 2rem;
+    }
+
+    .go-back {
+      display: inline-block;
+      padding: 0.4rem 0.9rem;
+      background: var(--card);
+      border: 1px solid var(--edge);
+      color: var(--ink) !important;
+      text-decoration: none;
+      border-radius: 10px;
+      font-size: 0.9rem;
+      box-shadow: var(--shadow);
+      transition: transform 0.15s ease, box-shadow 0.15s ease, color 0.15s ease;
+    }
+    .go-back:hover {
+      transform: translateY(-2px);
+      box-shadow: var(--shadow-hover);
+      color: var(--accent) !important;
+      font-size: 0.9rem;
+    }
+    @media (prefers-reduced-motion: reduce) {
+      html { scroll-behavior: auto; }
+      .go-back { transition: none; }
+      .go-back:hover { transform: none; }
+    }
+
+    /* ── article sheet ── */
+    article {
+      background: var(--card);
+      border: 1px solid var(--edge);
+      border-radius: 12px;
+      box-shadow: var(--shadow);
+      padding: 2.5rem 2.8rem 2.8rem;
+    }
+
+    article h1 {
+      font-size: 1.7rem;
+      margin: 0 0 0.4rem;
+      line-height: 1.3;
+    }
+
+    .byline {
+      text-align: center;
+      font-size: 0.92rem;
+      font-style: italic;
+      color: var(--muted);
+      margin-bottom: 0.3rem;
+    }
+
+    .post-meta {
+      font-size: 0.82rem;
+      font-variant: small-caps;
+      letter-spacing: 0.1em;
+      color: var(--faint);
+      text-align: center;
+      margin-bottom: 1.6rem;
+      padding-bottom: 1rem;
+      border-bottom: 1px solid var(--edge);
+    }
+
+    .post-meta .tag {
+      display: inline-block;
+      color: #777;
+      background: #f0f0f0;
+      border: 1px solid #e3e3e3;
+      border-radius: 20px;
+      padding: 0.05rem 0.6rem;
+      margin-left: 0.5rem;
+      letter-spacing: 0.05em;
+    }
+
+    .post-meta .meta-link {
+      margin-left: 0.9rem;
+      letter-spacing: 0.05em;
+      text-decoration: none;
+    }
+    .post-meta .meta-link:hover { text-decoration: underline; }
+
+    /* ── contents ── */
+    .toc {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 0.1rem 1.4rem;
+      margin: 1.6rem 0 0.6rem;
+      padding: 0.9rem 1.1rem 1rem;
+      background: var(--bg);
+      border: 1px solid var(--edge);
+      border-radius: 10px;
+      font-size: 0.86rem;
+      line-height: 1.55;
+    }
+    .toc-part {
+      grid-column: 1 / -1;
+      font-variant: small-caps;
+      letter-spacing: 0.12em;
+      font-size: 0.74rem;
+      color: var(--faint);
+      margin-bottom: 0.3rem;
+    }
+    .toc a { display: flex; align-items: baseline; gap: 0.35rem; text-decoration: none; padding: 0.12rem 0; }
+    .toc a:hover .t { text-decoration: underline; }
+    .toc .n { flex: 0 0 1.3rem; color: var(--faint); font-variant-numeric: tabular-nums; }
+
+    article h2 {
+      font-size: 1.2rem;
+      text-align: left;
+      margin: 2.4rem 0 0.8rem;
+      scroll-margin-top: 1rem;
+    }
+
+    article p {
+      margin: 0 0 1rem;
+      color: #2c2c2c;
+    }
+
+    article a { color: var(--accent); }
+
+    article ul, article ol {
+      margin: 0 0 1rem;
+      padding-left: 1.4rem;
+    }
+    article li { margin-bottom: 0.35rem; color: #2c2c2c; }
+    article li::before { content: none !important; }
+    article li::marker { content: normal; }
+
+    .eq {
+      margin: 0.4rem 0 1.1rem;
+      overflow-x: auto;
+      overflow-y: hidden;
+    }
+
+    /* ── figures ── */
+    .figure {
+      margin: 1.4rem 0 1.5rem;
+      padding: 1rem 1.1rem 0.9rem;
+      background: #fcfcfc;
+      border: 1px solid var(--edge);
+      border-radius: 10px;
+    }
+
+    .figure-grid-2 {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 0.9rem;
+    }
+
+    .figure canvas {
+      display: block;
+      width: 100%;
+      border-radius: 6px;
+      background: #fff;
+    }
+
+    .figure-caption {
+      margin-top: 0.7rem;
+      font-size: 0.84rem;
+      line-height: 1.55;
+      color: var(--muted);
+    }
+    .figure-caption strong { color: var(--ink); font-weight: 600; }
+
+
+
+    /* ── tables ── */
+    .table-wrap { overflow-x: auto; margin: 1rem 0 1.2rem; }
+    article table {
+      width: 100%;
+      margin: 0;
+      font-size: 0.9rem;
+    }
+    article th, article td { padding: 0.4rem 0.6rem; text-align: left; vertical-align: top; }
+    article th {
+      font-variant: small-caps;
+      letter-spacing: 0.06em;
+      font-weight: 600;
+    }
+    .table-note { font-size: 0.84rem; color: var(--muted) !important; margin-top: -0.6rem; }
+    td.num { text-align: center; font-variant-numeric: tabular-nums; }
+    th.num { text-align: center; }
+
+    /* ── glance box ── */
+    .glance {
+      margin: 1.4rem 0 0.4rem;
+      padding: 0.8rem 1.1rem 0.4rem;
+      border-left: 3px solid var(--accent);
+      background: var(--bg);
+      border-radius: 0 8px 8px 0;
+    }
+    .glance-label {
+      font-variant: small-caps;
+      letter-spacing: 0.12em;
+      font-size: 0.74rem;
+      color: var(--faint);
+    }
+    .glance table { font-size: 0.86rem; background: transparent; }
+    .glance .table-wrap { margin: 0.3rem 0 0.6rem; }
+
+    .refs-label {
+      font-size: 0.75rem;
+      font-variant: small-caps;
+      letter-spacing: 0.13em;
+      color: var(--faint);
+      margin: 2.4rem 0 0.6rem;
+      padding-bottom: 0.4rem;
+      border-bottom: 1px solid var(--edge);
+      scroll-margin-top: 1rem;
+    }
+    article ul.refs { list-style: none; padding-left: 0; }
+    .refs li {
+      font-size: 0.9rem;
+      padding-left: 1.6rem;
+      text-indent: -1.6rem;
+      overflow-wrap: anywhere;
+    }
+
+    .post-footer {
+      margin-top: 2.4rem;
+      padding-top: 1.2rem;
+      border-top: 1px solid var(--edge);
+      font-size: 0.88rem;
+      color: var(--muted);
+    }
+    .post-footer a { color: var(--accent); text-decoration: none; }
+    .post-footer a:hover { text-decoration: underline; }
+
+    footer {
+      text-align: center;
+      margin-top: 2.5rem;
+      font-size: 0.9rem;
+      color: var(--faint);
+    }
+
+    @media (max-width: 720px) {
+      .figure-grid-2 { grid-template-columns: 1fr; }
+      .toc { grid-template-columns: 1fr; }
+    }
+
+    @media (max-width: 580px) {
+      body { padding: 1rem; }
+      article { padding: 1.6rem 1.2rem 2rem; }
+      article h1 { font-size: 1.4rem; }
+      .figure { padding: 0.8rem 0.7rem 0.75rem; }
+    }
+
+    /* ── additions for this page ── */
+    .glance ul { margin: 0.35rem 0 0.7rem; padding-left: 1.2rem; }
+    .glance li { font-size: 0.93rem; margin-bottom: 0.3rem; }
+    .svg-wrap { display: flex; justify-content: center; }
+    .svg-wrap svg { width: 100%; max-width: 560px; height: auto; font-family: inherit; }
+    article th mjx-container { font-variant: normal; }
+  </style>
+
+</head>
+<body>
+
+  <div class="nav-links">
+    <a href="../projects.html" class="go-back">← projects</a>
+    <a href="../index.html" class="go-back">home</a>
+  </div>
+
+  <article>
+    <h1>Arrow’s Theorem, Topologically</h1>
+    <div class="byline">A computer check of Baryshnikov’s topological proof</div>
+    <div class="post-meta">
+      2026 <span class="tag">social choice</span> <span class="tag">algebraic topology</span>
+      <a class="meta-link" href="https://github.com/karthikkriishna/topological-social-choice" target="_blank" rel="noopener noreferrer">code ↗</a>
+    </div>
+
+    <p>
+      Arrow’s impossibility theorem says that no voting rule can turn individual rankings into a social ranking while
+      being fair in three very mild senses. There are many proofs. The one I find most striking is topological:
+      the set of all rankings forms a space with a hole in it, the hole is the Condorcet cycle, and a fair rule
+      would have to fill it in.
+    </p>
+    <p>
+      The proof is due to Baryshnikov (1993), building on Chichilnisky’s work on continuous preferences. Almost
+      every step of it is a statement about finite objects (simplicial complexes, their homology, maps between
+      them), so it can be computed. I built the complexes, computed their homology and the degrees of the maps in
+      the proof, and checked each step by computer. I also checked Arrow’s theorem itself by searching every rule in
+      the small cases. The code is
+      <a href="https://github.com/karthikkriishna/topological-social-choice" target="_blank" rel="noopener noreferrer">on GitHub</a>.
+    </p>
+
+    <div class="glance">
+      <div class="glance-label">What I found</div>
+      <ul>
+        <li>The homology claims check out: the space of rankings is a circle for 3 alternatives, a 2-sphere for 4 and a 3-sphere for 5 (<a href="#s2">§2</a>).</li>
+        <li>Arrow’s theorem holds in every case small enough to search completely, e.g. all 4,096 IIA rules for 3 alternatives and 2 voters (<a href="#s3">§3</a>).</li>
+        <li>The key step of the proof, that degrees add up, holds for every one of the 94 rules that always give a valid ranking (<a href="#s4">§4</a>).</li>
+        <li>Pareto is needed twice: degree alone can’t tell a dictator from a voter society always contradicts, and reversing every preference has degree +1, −1, +1 for 3, 4, 5 alternatives (<a href="#s5">§5</a>).</li>
+      </ul>
+    </div>
+
+    <nav class="toc" aria-label="Contents">
+      <div class="toc-part">Contents</div>
+      <div>
+        <a href="#s1"><span class="n">1</span><span class="t">Arrow’s theorem</span></a>
+        <a href="#s2"><span class="n">2</span><span class="t">Rankings as a space</span></a>
+        <a href="#s3"><span class="n">3</span><span class="t">Arrow by brute force</span></a>
+        <a href="#s4"><span class="n">4</span><span class="t">The degree argument</span></a>
+      </div>
+      <div>
+        <a href="#s5"><span class="n">5</span><span class="t">Why Pareto is needed twice</span></a>
+        <a href="#s6"><span class="n">6</span><span class="t">The continuous case</span></a>
+        <a href="#s7"><span class="n">7</span><span class="t">Next steps</span></a>
+        <a href="#refs"><span class="n"></span><span class="t">References</span></a>
+      </div>
+    </nav>
+
+    <!-- ═════════════ 1 ═════════════ -->
+    <h2 id="s1">1. Arrow’s theorem</h2>
+    <p>
+      Each voter ranks a set of alternatives, and a rule combines the rankings into a social ranking. Arrow asked for
+      three properties:
+    </p>
+    <ul>
+      <li><strong>Pareto:</strong> if every voter prefers $a$ to $b$, so does society;</li>
+      <li><strong>independence of irrelevant alternatives (IIA):</strong> how society ranks $a$ against $b$ depends only on how each voter ranks $a$ against $b$;</li>
+      <li><strong>no dictator:</strong> no single voter always gets their way.</li>
+    </ul>
+    <p>
+      With three or more alternatives, no rule has all three. The natural attempt, a majority vote on each pair,
+      satisfies the first two but can fail to produce a ranking at all. If three voters rank $1 \succ 2 \succ 3$,
+      $2 \succ 3 \succ 1$ and $3 \succ 1 \succ 2$, the majority prefers 1 to 2, 2 to 3 and 3 to 1: a
+      <em>Condorcet cycle</em>.
+    </p>
+
+    <!-- ═════════════ 2 ═════════════ -->
+    <h2 id="s2">2. Rankings as a space</h2>
+    <p>
+      Baryshnikov turns the set of rankings into a simplicial complex $N_P$. There is one vertex for each statement
+      “$a$ is preferred to $b$”, and a set of statements spans a simplex when they can all hold in a single ranking.
+      For 3 alternatives this gives 6 vertices, 12 edges and 6 triangles, one triangle for each ranking. Drawn out,
+      it is an annulus (Figure 1). The two triangles that are missing are the two Condorcet cycles, and they form the
+      inner and outer boundary. That is the hole.
+    </p>
+
+    <div class="figure" id="fig-1">
+      <div class="svg-wrap"><svg viewBox="0 0 520 385" role="img" aria-label="The preference complex for three alternatives: six triangles, one per ranking, forming an annulus whose inner and outer boundaries are the two Condorcet cycles" xmlns="http://www.w3.org/2000/svg">
+<polygon points="260.0,33.0 220.1,214.9 82.5,340.5" fill="rgba(139,26,26,0.07)" stroke="#999999" stroke-width="1"/>
+<polygon points="260.0,33.0 220.1,214.9 299.9,214.9" fill="rgba(139,26,26,0.07)" stroke="#999999" stroke-width="1"/>
+<polygon points="260.0,284.1 220.1,214.9 82.5,340.5" fill="rgba(139,26,26,0.07)" stroke="#999999" stroke-width="1"/>
+<polygon points="260.0,284.1 82.5,340.5 437.5,340.5" fill="rgba(139,26,26,0.07)" stroke="#999999" stroke-width="1"/>
+<polygon points="260.0,33.0 437.5,340.5 299.9,214.9" fill="rgba(139,26,26,0.07)" stroke="#999999" stroke-width="1"/>
+<polygon points="260.0,284.1 437.5,340.5 299.9,214.9" fill="rgba(139,26,26,0.07)" stroke="#999999" stroke-width="1"/>
+<text x="195.1" y="204.5" text-anchor="middle" font-size="11" fill="#555555">1 ≻ 2 ≻ 3</text>
+<text x="260.0" y="186.8" text-anchor="middle" font-size="11" fill="#555555">1 ≻ 3 ≻ 2</text>
+<text x="212.2" y="269.6" text-anchor="middle" font-size="11" fill="#555555">2 ≻ 1 ≻ 3</text>
+<text x="260.0" y="317.0" text-anchor="middle" font-size="11" fill="#555555">2 ≻ 3 ≻ 1</text>
+<text x="324.9" y="204.5" text-anchor="middle" font-size="11" fill="#555555">3 ≻ 1 ≻ 2</text>
+<text x="307.8" y="269.6" text-anchor="middle" font-size="11" fill="#555555">3 ≻ 2 ≻ 1</text>
+<polygon points="260.0,33.0 82.5,340.5 437.5,340.5" fill="none" stroke="#8b1a1a" stroke-width="2.6" stroke-linejoin="round"/>
+<polygon points="220.1,214.9 299.9,214.9 260.0,284.1" fill="none" stroke="#8b1a1a" stroke-width="2.6" stroke-linejoin="round"/>
+<circle cx="260.0" cy="33.0" r="4" fill="#1c1c1c"/>
+<text x="260.0" y="15.4" text-anchor="middle" font-size="16" font-weight="600" fill="#1c1c1c">12</text>
+<circle cx="82.5" cy="340.5" r="4" fill="#1c1c1c"/>
+<text x="62.9" y="356.8" text-anchor="middle" font-size="16" font-weight="600" fill="#1c1c1c">23</text>
+<circle cx="437.5" cy="340.5" r="4" fill="#1c1c1c"/>
+<text x="457.1" y="356.8" text-anchor="middle" font-size="16" font-weight="600" fill="#1c1c1c">31</text>
+<circle cx="220.1" cy="214.9" r="4" fill="#1c1c1c"/>
+<text x="240.8" y="231.9" text-anchor="middle" font-size="16" font-weight="600" fill="#1c1c1c">13</text>
+<circle cx="299.9" cy="214.9" r="4" fill="#1c1c1c"/>
+<text x="279.2" y="231.9" text-anchor="middle" font-size="16" font-weight="600" fill="#1c1c1c">32</text>
+<circle cx="260.0" cy="284.1" r="4" fill="#1c1c1c"/>
+<text x="260.0" y="265.1" text-anchor="middle" font-size="16" font-weight="600" fill="#1c1c1c">21</text>
+</svg></div>
+      <div class="figure-caption">
+        <strong>Figure 1.</strong> The complex $N_P$ for 3 alternatives. Vertex “12” stands for “1 is preferred to 2”;
+        each shaded triangle is one ranking. The red triangles are the two Condorcet cycles, $1 \succ 2 \succ 3 \succ 1$
+        on the outside and $1 \succ 3 \succ 2 \succ 1$ on the inside. No ranking contains them, so they are not filled in.
+      </div>
+    </div>
+
+    <p>
+      A set of pairwise statements fits in one ranking exactly when, drawn as arrows between the alternatives, it
+      has no directed cycle. So $N_P$ is the complex of acyclic directed graphs on the alternatives. Björner and
+      Welker (1999) showed that complex is homotopy equivalent to a sphere of dimension $m - 2$ for $m$ alternatives,
+      which is Baryshnikov’s statement too. I computed the homology directly. The proof also needs the complex of
+      <em>profiles</em>, one ranking per voter, built the same way.
+    </p>
+
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Complex</th><th class="num">Faces</th><th class="num">Betti numbers</th><th>Expected</th></tr></thead>
+        <tbody>
+          <tr><td>$N_P$, 3 alternatives</td><td class="num">24</td><td class="num">1, 1</td><td>circle</td></tr>
+          <tr><td>$N_P$, 4 alternatives</td><td class="num">542</td><td class="num">1, 0, 1</td><td>2-sphere</td></tr>
+          <tr><td>$N_P$, 5 alternatives</td><td class="num">29,280</td><td class="num">1, 0, 0, 1</td><td>3-sphere</td></tr>
+          <tr><td>profiles, 3 alternatives, 2 voters</td><td class="num">96</td><td class="num">1, <strong>2</strong>, 1</td><td>$H_1 = \mathbb{Z}^2$</td></tr>
+          <tr><td>profiles, 3 alternatives, 3 voters</td><td class="num">432</td><td class="num">1, <strong>3</strong>, 50</td><td>$H_1 = \mathbb{Z}^3$</td></tr>
+          <tr><td>profiles, 4 alternatives, 2 voters</td><td class="num">6,268</td><td class="num">1, 0, <strong>2</strong>, 0, 1</td><td>$H_2 = \mathbb{Z}^2$</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p class="table-note">
+      <strong>Table 1.</strong> Homology with coefficients mod a large prime. The bold entries are the groups the
+      proof uses. The profile complexes also have homology above dimension $m - 2$, which the proof doesn’t use.
+    </p>
+
+    <!-- ═════════════ 3 ═════════════ -->
+    <h2 id="s3">3. Arrow by brute force</h2>
+    <p>
+      Under IIA, a rule is just one function for each pair of alternatives, taking the voters’ views on that pair to
+      society’s. For 3 alternatives and 2 voters that is 16 possible functions per pair, so $16^3 = 4{,}096$ rules,
+      few enough to try them all and keep those that never produce a Condorcet cycle.
+    </p>
+
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th class="num">Alternatives</th><th class="num">Voters</th><th class="num">Rules searched</th><th>Pareto?</th><th class="num">Always valid</th><th>What they are</th></tr></thead>
+        <tbody>
+          <tr><td class="num">3</td><td class="num">2</td><td class="num">4,096</td><td>no</td><td class="num">94</td><td>84 pin one alternative to the top or bottom; 6 constant rankings; 2 dictatorships; 2 reversed dictatorships</td></tr>
+          <tr><td class="num">3</td><td class="num">2</td><td class="num">64</td><td>yes</td><td class="num">2</td><td>the 2 dictatorships</td></tr>
+          <tr><td class="num">3</td><td class="num">3</td><td class="num">262,144</td><td>yes</td><td class="num">3</td><td>the 3 dictatorships</td></tr>
+          <tr><td class="num">4</td><td class="num">2</td><td class="num">4,096</td><td>yes</td><td class="num">2</td><td>the 2 dictatorships</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p class="table-note">
+      <strong>Table 2.</strong> Every IIA rule that never produces a cycle, found by exhaustive search. A “reversed
+      dictatorship” always ranks things the opposite way to one voter.
+    </p>
+    <p>
+      With Pareto imposed, only dictatorships survive, as Arrow says. Without it, the 94 valid rules turn out to have a
+      simple description. A rule that pins one alternative to the top (or bottom) whatever anyone says can decide the
+      remaining pair however it likes, since one pair on its own can never form a cycle. Tang and Lin (2009) proved
+      the 3-alternative, 2-voter case with a SAT solver and extended it to the full theorem by induction; this search
+      is the brute-force version of their base case.
+    </p>
+
+    <!-- ═════════════ 4 ═════════════ -->
+    <h2 id="s4">4. The degree argument</h2>
+    <p>
+      Baryshnikov’s proof runs as follows. IIA makes the rule $f$ a simplicial map from the profile complex to
+      $N_P$. Restrict it two ways: to one voter $i$ at a time, with everyone else fixed at some ranking $x_0$
+      (written $f \circ \mathrm{in}_{G_i}$), and to the diagonal, where all voters agree ($f \circ \mathrm{in}_D$). Each restriction maps
+      $N_P$ to itself, so it has a degree: the number of times it wraps the hole around itself. Then:
+    </p>
+    <ul>
+      <li>Pareto makes $f \circ \mathrm{in}_D$ the identity, so it has degree 1;</li>
+      <li>the degrees add up: $\deg(f \circ \mathrm{in}_D) = \sum_i \deg(f \circ \mathrm{in}_{G_i})$;</li>
+      <li>each $\deg(f \circ \mathrm{in}_{G_i})$ is 0 or 1.</li>
+    </ul>
+    <p>
+      So exactly one voter has degree 1, and that voter is a dictator. I computed all three degrees for each of the 94
+      valid rules in Table 2:
+    </p>
+
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Rule (3 alternatives, 2 voters)</th><th class="num">Rules</th><th class="num">$\deg f \circ \mathrm{in}_{G_1}$</th><th class="num">$\deg f \circ \mathrm{in}_{G_2}$</th><th class="num">$\deg f \circ \mathrm{in}_D$</th></tr></thead>
+        <tbody>
+          <tr><td>dictatorship of voter 1 / voter 2</td><td class="num">2</td><td class="num">1 / 0</td><td class="num">0 / 1</td><td class="num">1</td></tr>
+          <tr><td>reversed dictatorship of voter 1 / voter 2</td><td class="num">2</td><td class="num">1 / 0</td><td class="num">0 / 1</td><td class="num">1</td></tr>
+          <tr><td>constant ranking</td><td class="num">6</td><td class="num">0</td><td class="num">0</td><td class="num">0</td></tr>
+          <tr><td>one alternative pinned</td><td class="num">84</td><td class="num">0</td><td class="num">0</td><td class="num">0</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p class="table-note">
+      <strong>Table 3.</strong> Degrees of the maps in the proof. The sum rule holds for every rule and for all six
+      choices of $x_0$.
+    </p>
+
+    <!-- ═════════════ 5 ═════════════ -->
+    <h2 id="s5">5. Why Pareto is needed twice</h2>
+    <p>
+      The reversed dictatorships in Table 3 also have degree 1. Degree alone can’t tell a dictator from a voter that
+      society always contradicts. The map that reverses every preference ($12 \mapsto 21$ and so on) behaves like the
+      antipodal map of a sphere, whose degree depends on the dimension:
+    </p>
+
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th class="num">Alternatives</th><th>$N_P$ is a</th><th class="num">Degree of “reverse every preference”</th></tr></thead>
+        <tbody>
+          <tr><td class="num">3</td><td>circle</td><td class="num">+1</td></tr>
+          <tr><td class="num">4</td><td>2-sphere</td><td class="num">−1</td></tr>
+          <tr><td class="num">5</td><td>3-sphere</td><td class="num">+1</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p class="table-note">
+      <strong>Table 4.</strong> The antipodal map of the $n$-sphere has degree $(-1)^{n+1}$.
+    </p>
+    <p>
+      So the third step of the proof, that each $\deg(f \circ \mathrm{in}_{G_i})$ is 0 or 1, needs Pareto. Under
+      Pareto, $f \circ \mathrm{in}_{G_i}$ can only do one of two things on each pair: follow voter $i$, or stay pinned
+      to $x_0$’s ranking. It never reverses anything. Of all such maps that are simplicial (4, 8 and 16 of them for 3,
+      4 and 5 alternatives), the identity is the only one with degree 1, and all the rest have degree 0.
+    </p>
+
+    <!-- ═════════════ 6 ═════════════ -->
+    <h2 id="s6">6. The continuous case</h2>
+    <p>
+      Chichilnisky studies linear preferences on $\mathbb{R}^n$. A linear preference
+      is a direction, so the space of preferences is a sphere. Her 1980 result is that two voters
+      cannot be aggregated by a rule that is continuous, anonymous (swapping the voters changes nothing) and unanimous
+      (if they agree, society agrees). The proof is the same degree argument: unanimity gives degree 1 on the diagonal,
+      anonymity gives both voters the same degree $d$, and $2d = 1$ has no solution.
+    </p>
+    <p>
+      The obvious rule, averaging the two directions, is anonymous and unanimous. It breaks exactly where the voters
+      point in opposite directions (Figure 2). Chichilnisky (1982) proved a sharper version: with Pareto and a “weak
+      positive association” condition instead of anonymity, any continuous rule is homotopic to a dictatorship.
+    </p>
+
+    <div class="figure" id="fig-2">
+      <div class="svg-wrap"><svg viewBox="0 0 560 290" role="img" aria-label="The averaged direction as voter 1 turns a full circle with voter 2 fixed: it rises from 0 to pi over 2, jumps to minus pi over 2 when the voters are opposed, then rises back to 0" xmlns="http://www.w3.org/2000/svg">
+<line x1="64.0" y1="18" x2="64.0" y2="244" stroke="rgba(28,28,28,0.08)"/>
+<text x="64.0" y="261" text-anchor="middle" font-size="12" fill="#555555">0</text>
+<line x1="183.0" y1="18" x2="183.0" y2="244" stroke="rgba(28,28,28,0.08)"/>
+<text x="183.0" y="261" text-anchor="middle" font-size="12" fill="#555555">π/2</text>
+<line x1="302.0" y1="18" x2="302.0" y2="244" stroke="rgba(28,28,28,0.08)"/>
+<text x="302.0" y="261" text-anchor="middle" font-size="12" fill="#555555">π</text>
+<line x1="421.0" y1="18" x2="421.0" y2="244" stroke="rgba(28,28,28,0.08)"/>
+<text x="421.0" y="261" text-anchor="middle" font-size="12" fill="#555555">3π/2</text>
+<line x1="540.0" y1="18" x2="540.0" y2="244" stroke="rgba(28,28,28,0.08)"/>
+<text x="540.0" y="261" text-anchor="middle" font-size="12" fill="#555555">2π</text>
+<line x1="64" y1="244.0" x2="540" y2="244.0" stroke="rgba(28,28,28,0.08)"/>
+<text x="56" y="248.0" text-anchor="end" font-size="12" fill="#555555">−π/2</text>
+<line x1="64" y1="131.0" x2="540" y2="131.0" stroke="rgba(28,28,28,0.08)"/>
+<text x="56" y="135.0" text-anchor="end" font-size="12" fill="#555555">0</text>
+<line x1="64" y1="18.0" x2="540" y2="18.0" stroke="rgba(28,28,28,0.08)"/>
+<text x="56" y="22.0" text-anchor="end" font-size="12" fill="#555555">π/2</text>
+<rect x="64" y="18" width="476" height="226" fill="none" stroke="#1c1c1c"/>
+<line x1="302.0" y1="18" x2="302.0" y2="244" stroke="#999999" stroke-dasharray="3 3"/>
+<line x1="64.0" y1="131.0" x2="302.0" y2="18.0" stroke="#8b1a1a" stroke-width="2.4"/>
+<line x1="302.0" y1="244.0" x2="540.0" y2="131.0" stroke="#8b1a1a" stroke-width="2.4"/>
+<circle cx="302.0" cy="18.0" r="4" fill="white" stroke="#8b1a1a" stroke-width="1.8"/>
+<circle cx="302.0" cy="244.0" r="4" fill="white" stroke="#8b1a1a" stroke-width="1.8"/>
+<text x="310.0" y="135.0" font-size="12" font-style="italic" fill="#555555">voters opposed: undefined</text>
+<text x="302.0" y="284" text-anchor="middle" font-size="13" font-style="italic" fill="#1c1c1c">voter 1’s direction θ₁ (voter 2 fixed at θ₂ = 0)</text>
+<text transform="translate(16,131.0) rotate(-90)" text-anchor="middle" font-size="13" font-style="italic" fill="#1c1c1c">averaged direction</text>
+</svg></div>
+      <div class="figure-caption">
+        <strong>Figure 2.</strong> Two voters with preferences on $\mathbb{R}^2$, i.e. directions on a circle. Voter 2
+        is fixed at $\theta_2 = 0$ while voter 1 goes once round. The averaged direction climbs to $\pi/2$, jumps by $\pi$
+        at the point where the voters are opposed, and climbs back.
+      </div>
+    </div>
+
+    <!-- ═════════════ 7 ═════════════ -->
+    <h2 id="s7">7. Next steps</h2>
+    <p>
+      The search in §3 stops at 3 voters because the number of rules grows doubly exponentially. Next, I would
+      like to use a SAT solver to push the search further, the way Tang and Lin did, and to work out the homotopy type
+      of the profile complexes, whose extra homology (the 50 in Table 1) the proof never uses.
+    </p>
+
+    <div class="refs-label" id="refs">References</div>
+    <ul class="refs">
+      <li>Arrow, K. J. (1951). <em>Social choice and individual values</em>. Wiley.</li>
+      <li>Baryshnikov, Y. M. (1993). Unifying impossibility theorems: A topological approach. <em>Advances in Applied Mathematics, 14</em>, 404–415.</li>
+      <li>Björner, A., &amp; Welker, V. (1999). Complexes of directed graphs. <em>SIAM Journal on Discrete Mathematics, 12</em>(4), 413–424.</li>
+      <li>Chia, W. H. (2015). <em>The topological approach to social choice</em>. University of Chicago Mathematics REU. (An expository account of both proofs.)</li>
+      <li>Chichilnisky, G. (1980). Social choice and the topology of spaces of preferences. <em>Advances in Mathematics, 37</em>(2), 165–176.</li>
+      <li>Chichilnisky, G. (1982). The topological equivalence of the Pareto condition and the existence of a dictator. <em>Journal of Mathematical Economics, 9</em>, 223–233.</li>
+      <li>Tang, P., &amp; Lin, F. (2009). Computer-aided proofs of Arrow’s and other impossibility theorems. <em>Artificial Intelligence, 173</em>, 1041–1053.</li>
+    </ul>
+
+    <div class="post-footer">
+      Thanks for reading. Corrections are welcome: <a href="mailto:ms24132@iisermohali.ac.in">write to me</a>.
+      The code and every table on this page are
+      <a href="https://github.com/karthikkriishna/topological-social-choice" target="_blank" rel="noopener noreferrer">on GitHub</a>.
+    </div>
+  </article>
+
+  <footer>&copy; 2026 Karthik Krishna</footer>
+</body>
+</html>

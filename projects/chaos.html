@@ -403,7 +403,7 @@
     </div>
 
     <p>
-      In summer 2025, I did a reading project on chaos. The question behind it was how a fully deterministic rule can produce behavior that looks random.
+      In summer 2025, I did a reading project on chaos. The question behind it was how a fully deterministic rule can produce behaviour that looks random.
       I worked through Strogatz’s <em>Nonlinear Dynamics and Chaos</em> alongside Dr. Sudeshna Sinha's recorded lectures and
       checked each piece of analysis with a small numerical experiment in Python. I wrote it all up as a
       report with a reproducible codebase, <em>Maps, flows and chaos</em>, and the numbers quoted here come from
@@ -449,7 +449,7 @@
 
     <h2 id="s1">1. Determinism without long-term predictability</h2>
     <p>
-      By <strong>chaos</strong> we mean long-term unpredictable, random-looking behavior from equations that
+      By <strong>chaos</strong> we mean long-term unpredictable, random-looking behaviour from equations that
       contain no randomness. The gravitational three-body problem is the standard example. The models come in
       two kinds:
     </p>
@@ -464,7 +464,7 @@
       and sends two different points to the same image. That makes one-dimensional maps the simplest place to
       start. Most of what follows uses three tools: <em>fixed points</em> and their stability, the
       <em>Lyapunov exponent</em> (how fast nearby orbits separate), and the <em>bifurcation diagram</em>
-      (long-run behavior plotted against a parameter).
+      (long-run behaviour plotted against a parameter).
     </p>
 
     <h2 id="s2">2. Stretching, folding and binary shifts</h2>
@@ -474,7 +474,7 @@
     </p>
     <div class="eq">$$x_{n+1} = 1 - 2\left|x_n - \tfrac{1}{2}\right|, \qquad x_{n+1} = 2x_n \pmod{1}$$</div>
     <p>
-      Each map does two things at every step. <strong>Stretching</strong> pulls neighboring points apart by a
+      Each map does two things at every step. <strong>Stretching</strong> pulls neighbouring points apart by a
       factor of $2$, so nearby trajectories separate exponentially. <strong>Folding</strong> (the tent map) or
       wrapping around modulo $1$ (the shift map) keeps the orbit inside $[0, 1]$. Because $|F'| = \mu$ everywhere,
       the Lyapunov exponent is exactly $\lambda = \ln \mu$: $\ln 2 \approx 0.693$ at $\mu = 2$, and
@@ -992,7 +992,7 @@
 
     <p>
       Larger networks behave differently. With global (mean-field) coupling, 128 maps at $r = 4$ synchronize for
-      $\epsilon > \frac12$. On a ring of 128 maps with nearest-neighbor coupling they never synchronize, for any
+      $\epsilon > \frac12$. On a ring of 128 maps with nearest-neighbour coupling they never synchronize, for any
       $\epsilon$. The longest-wavelength mode is damped by a factor of only about $0.999$ per step, which can’t
       compete with the map’s doubling. A ring of only 4 maps does synchronize, for $\frac12 < \epsilon < \frac34$.
     </p>
@@ -1074,7 +1074,7 @@
       mutual information.
     </p>
     <p>
-      False nearest neighbors drop from $100\%$ in one dimension to $8.2\%$ in two and $0$ in three, so three
+      False nearest neighbours drop from $100\%$ in one dimension to $8.2\%$ in two and $0$ in three, so three
       dimensions are enough. The correlation dimension comes out $D_2 = 2.084$ (literature $\approx 2.05$). The
       largest Lyapunov exponent estimated from the data alone is $0.933$, within a few percent of the $0.9095$
       from the equations, though the estimate depends on the fit window. The 0–1 test for chaos gives

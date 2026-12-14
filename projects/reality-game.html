@@ -342,11 +342,11 @@
     <div class="glance">
       <div class="glance-label">What I found</div>
       <ul>
-        <li>The paper’s figures and Table 1 reproduce. My measured decay rates are within about 0.1 of the paper’s.</li>
+        <li>The paper’s figures and Table 1 reproduce. My measured decay rates are within 0.13 of the paper’s observed values.</li>
         <li>In the purely subjective game the coin behaves like a Bayesian mixture. This gives the paper’s Figure 3 as a formula, and a player’s chance of ending up with all the wealth equals their starting wealth (<a href="#s4">§4</a>).</li>
         <li>With infinitely many players the game becomes a Pólya urn, so a million tosses take seconds to simulate (<a href="#s5">§5</a>).</li>
-        <li>On simple test maps the inefficiency dies out faster than the paper predicts, with twice its exponent at an endpoint and at interior fixed points with slope at least 1/2, in line with standard stochastic-approximation theory (<a href="#s6">§6</a>).</li>
-        <li>The paper’s own maps are dominated by a few slow runs, which is why their measured rates fall below any prediction (<a href="#s7">§7</a>).</li>
+        <li>On simple test maps the inefficiency dies out faster than the paper predicts. At an endpoint, and at interior fixed points with slope 1/2 or more, the exponent is twice the paper’s, as standard stochastic-approximation theory says it should be (<a href="#s6">§6</a>).</li>
+        <li>On the paper’s own maps a few slow runs dominate the average, which pulls the measured rates below the §6 prediction for $\alpha = 0.5$, 0.75 and 1.5 (<a href="#s7">§7</a>).</li>
       </ul>
     </div>
 
@@ -458,8 +458,8 @@
       small, so inefficiency can last a very long time.
     </p>
     <p>
-      Table 1 compares the paper’s predicted and observed exponents with mine. “$N = 3000$” is the paper’s own
-      setting. “$N \to \infty$” is the limit with infinitely many players, which I explain in <a href="#s5">§5</a> and
+      Table 1 compares the paper’s predicted and observed exponents with mine. “$N = 3000$” matches the
+      simulations in the paper’s Section 7.2. “$N \to \infty$” is the limit with infinitely many players, which I explain in <a href="#s5">§5</a> and
       which can be run for a million tosses. The last column is the prediction derived in <a href="#s6">§6</a>.
     </p>
 
@@ -538,8 +538,8 @@
       and that every fixed point where $q' &lt; 1$ has a positive chance of being the limit.
     </p>
     <p>
-      The reduction helps in two ways. It makes the paper’s mean-field equation,
-      $E[\Delta p_t] = (q_t - p_t)/(t+3)$, exact rather than approximate. And a toss now costs one random number
+      The reduction helps in two ways. It turns the paper’s approximate mean-field equation (its equation 15,
+      $E[\Delta p] \approx (q - p)/t$) into the exact $E[\Delta p_t] = (q_t - p_t)/(t+3)$. And a toss now costs one random number
       instead of $N$ updates, so I could run 2,000 games of a million tosses each.
     </p>
 
@@ -564,7 +564,7 @@
     </p>
     <div class="eq">$$\gamma = \min\big(1,\ 2(1-\mu)\big) \ \ \text{(interior)}, \qquad \gamma = 1 - \mu \ \ \text{(endpoint)}.$$</div>
     <p>
-      The paper (Section 7.3) predicts $1 - \mu$ for an interior fixed point with $\mu \ge 0$ and $(1-\mu)/2$ at an endpoint. At an endpoint that is half the rate above for every $0 &lt; \mu &lt; 1$. At an interior fixed point it is half for $1/2 \le \mu &lt; 1$, while for $0 &lt; \mu &lt; 1/2$ the true exponent is 1, between one and two times the paper's. For $\mu &lt; 1/2$
+      The paper (Section 7.3) predicts $1 - \mu$ for an interior fixed point with $\mu \ge 0$ and $(1-\mu)/2$ at an endpoint. At an endpoint that is half the rate above for every $0 &lt; \mu &lt; 1$. At an interior fixed point it is half for $1/2 \le \mu &lt; 1$, while for $0 &lt; \mu &lt; 1/2$ the true exponent is 1, between one and two times the paper’s. For $\mu &lt; 1/2$
       the same calculation also gives the constant: $t\, r_t \to (1-\mu)^2 / (2(1-2\mu))$, which is 1/2 for a fair coin
       and 2/3 for $q = 1 - p$. The simulations give 0.53 and 0.67.
     </p>
@@ -604,8 +604,8 @@
     <!-- ═════════════ 7 ═════════════ -->
     <h2 id="s7">7. Why the arctan maps look slower</h2>
     <p>
-      The arctan maps in Table 1 decay more slowly than either prediction. For $\alpha = 0.75$ the local theory says
-      $\gamma = 0.5$ and the simulation gives 0.18. Figure 5a shows why. Because $q_\alpha(0) = 0$ and
+      For $\alpha = 0.5$, 0.75 and 1.5 the arctan maps in Table 1 decay more slowly than the §6 theory predicts. For
+      $\alpha = 0.75$ the theory says $\gamma = 0.5$ and the simulation gives 0.18, slower even than the paper’s 0.25. Figure 5a shows why. Because $q_\alpha(0) = 0$ and
       $q_\alpha(1) = 1$, the arctan maps bend back towards the diagonal $q = p$ near the edges. Out there the pull back
       towards 1/2 almost disappears, so a run that wanders far in its first few hundred tosses takes a very long time to
       come back.

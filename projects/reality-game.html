@@ -345,7 +345,7 @@
         <li>The paper’s figures and Table 1 reproduce. My measured decay rates are within about 0.1 of the paper’s.</li>
         <li>In the purely subjective game the coin behaves like a Bayesian mixture. This gives the paper’s Figure 3 as a formula, and a player’s chance of ending up with all the wealth equals their starting wealth (<a href="#s4">§4</a>).</li>
         <li>With infinitely many players the game becomes a Pólya urn, so a million tosses take seconds to simulate (<a href="#s5">§5</a>).</li>
-        <li>On simple test maps the inefficiency dies out twice as fast as the paper predicts, in line with standard stochastic-approximation theory (<a href="#s6">§6</a>).</li>
+        <li>On simple test maps the inefficiency dies out faster than the paper predicts, with twice its exponent at an endpoint and at interior fixed points with slope at least 1/2, in line with standard stochastic-approximation theory (<a href="#s6">§6</a>).</li>
         <li>The paper’s own maps are dominated by a few slow runs, which is why their measured rates fall below any prediction (<a href="#s7">§7</a>).</li>
       </ul>
     </div>
@@ -564,7 +564,7 @@
     </p>
     <div class="eq">$$\gamma = \min\big(1,\ 2(1-\mu)\big) \ \ \text{(interior)}, \qquad \gamma = 1 - \mu \ \ \text{(endpoint)}.$$</div>
     <p>
-      The paper predicts $1 - \mu$ and $(1-\mu)/2$, which is half of these whenever $0 &lt; \mu &lt; 1$. For $\mu &lt; 1/2$
+      The paper (Section 7.3) predicts $1 - \mu$ for an interior fixed point with $\mu \ge 0$ and $(1-\mu)/2$ at an endpoint. At an endpoint that is half the rate above for every $0 &lt; \mu &lt; 1$. At an interior fixed point it is half for $1/2 \le \mu &lt; 1$, while for $0 &lt; \mu &lt; 1/2$ the true exponent is 1, between one and two times the paper's. For $\mu &lt; 1/2$
       the same calculation also gives the constant: $t\, r_t \to (1-\mu)^2 / (2(1-2\mu))$, which is 1/2 for a fair coin
       and 2/3 for $q = 1 - p$. The simulations give 0.53 and 0.67.
     </p>
@@ -585,12 +585,12 @@
         <strong>Figure 4.</strong> Decay exponent $\gamma$ against the slope $\mu$ at the fixed point, for linear maps
         (interior fixed point at 1/2) and proportional maps (fixed point at 0). Dots: simulations with infinitely
         many players, 1,500 games of $10^6$ tosses, fitted over $t \in [10^4, 10^6]$; error bars (±2 s.e.) are mostly
-        smaller than the dots. Solid: stochastic approximation. Dashed: the paper’s Section 5.3.
+        smaller than the dots. Solid: stochastic approximation. Dashed: the paper’s Section 7.3.
       </div>
     </div>
 
     <p>
-      As far as I can tell, the difference comes from one step in Section 5.3 of the paper. It writes the deviation at
+      As far as I can tell, the difference comes from one step in Section 5.5 of the paper, equation (22). It writes the deviation at
       time $t$ as a sum of independent kicks from earlier tosses, $\Delta_t \propto t^{\mu-1}\sum_{k\le t} \pm k^{-\mu}$,
       and takes the size of the sum to be $t^{(1-\mu)/2}$, the square root of $\sum_k k^{-\mu}$. A sum of independent
       $\pm a_k$ has standard deviation $(\sum_k a_k^2)^{1/2}$, which here grows like $t^{1/2-\mu}$ for $\mu &lt; 1/2$ and
